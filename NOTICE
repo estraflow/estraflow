@@ -1,0 +1,16 @@
+EstraFlow
+Copyright (C) 2026 Specmatics Technologies Private Limited (CIN U62099HR2023PTC110977), Gurgaon, Haryana, India
+
+EstraFlow is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, version 3
+(see LICENSE). If you run a modified version of EstraFlow as a network service, the AGPL
+requires you to offer its source code to the users of that service.
+
+Commercial licences that do not carry the AGPL obligations are available from
+Specmatics Technologies Private Limited. Contact: team@specmatics.ai
+
+"EstraFlow" and the EstraFlow logo are trademarks of Specmatics Technologies Private Limited; the licence
+does not grant rights to use them (see TRADEMARKS.md).
+
+Third-party software keeps its own licence. EstraFlow depends only on permissively licensed
+packages (MIT, Apache-2.0, BSD, ISC); see each package in node_modules for details.

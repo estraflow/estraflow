@@ -1,0 +1,23 @@
+{
+  "name": "estraflow",
+  "private": true,
+  "version": "1.0.0-beta.1",
+  "description": "EstraFlow: visual workflow automation with AI agents built in",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:core": "npm run build -w @estraflow/core",
+    "dev:infra": "docker compose up -d",
+    "dev:api": "npm run dev -w @estraflow/api",
+    "dev:worker": "npm run dev -w @estraflow/worker",
+    "dev:web": "npm run dev -w @estraflow/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "license": "AGPL-3.0-only"
+}

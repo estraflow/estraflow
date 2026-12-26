@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" width="360" height="80" role="img" aria-label="EstraFlow">
+  <g transform="translate(0 8)">
+    <path d="M14 32 H25 C36 32 36 15 46 15 M25 32 C36 32 36 49 46 49" fill="none" stroke="#415EAB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="11" cy="32" r="8.5" fill="#415EAB"/><circle cx="51" cy="15" r="8.5" fill="#415EAB"/><circle cx="51" cy="49" r="8.5" fill="#415EAB"/>
+  </g>
+  <text x="76" y="56" fill="#0E132F" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="46" letter-spacing="-1.6"><tspan font-weight="800">Estra</tspan><tspan font-weight="500">Flow</tspan></text>
+</svg>

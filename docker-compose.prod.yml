@@ -1,0 +1,109 @@
+# EstraFlow: production self-hosting with Docker Compose.
+#
+#   cp .env.production.example .env.production   # then fill in the values
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# The web container listens on port 8080. Put it behind HTTPS: either your own load balancer, or the
+# bundled Caddy (automatic certificates): set DOMAIN and start with  --profile https.
+# For larger deployments, use managed PostgreSQL and Temporal Cloud and point DATABASE_URL / TEMPORAL_ADDRESS at them.
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://estraflow:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/estraflow
+  TEMPORAL_ADDRESS: temporal:7233
+  PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
+  WEB_URL: ${PUBLIC_URL}
+  BETTER_AUTH_URL: ${PUBLIC_URL}
+  SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: estraflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: estraflow
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estraflow"]
+      interval: 5s
+      retries: 30
+
+  temporal:
+    image: temporalio/auto-setup:1.28.1
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_USER: estraflow
+      POSTGRES_PWD: ${POSTGRES_PASSWORD}
+      POSTGRES_SEEDS: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "tctl --address temporal:7233 cluster health | grep -q SERVING"]
+      interval: 10s
+      retries: 30
+      start_period: 30s
+
+  api:
+    build: { context: ., target: api }
+    restart: unless-stopped
+    env_file: [.env.production]
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      temporal: { condition: service_healthy }
+
+  worker:
+    build: { context: ., target: worker }
+    restart: unless-stopped
+    env_file: [.env.production]
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      temporal: { condition: service_healthy }
+
+  web:
+    build: { context: ., target: web }
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["${WEB_PORT:-8080}:8080"]
+
+  # HTTPS with automatic certificates (optional): docker compose ... --profile https up -d
+  caddy:
+    image: caddy:2.8-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [web]
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to web:8080
+    volumes: [caddydata:/data]
+
+  # AI agent memory (optional): docker compose ... --profile memory up -d
+  neo4j:
+    image: neo4j:5.26.19-community
+    profiles: ["memory"]
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-change-this-password}
+    volumes: [neo4jdata:/data]
+  graphiti:
+    image: zepai/graphiti:1.0.1
+    profiles: ["memory"]
+    restart: unless-stopped
+    depends_on: [neo4j]
+    environment:
+      OPENAI_API_KEY: ${GRAPHITI_OPENAI_API_KEY:-not-set}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-change-this-password}
+      DB_BACKEND: neo4j
+      PORT: "8000"
+
+volumes:
+  pgdata:
+  caddydata:
+  neo4jdata:

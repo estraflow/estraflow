@@ -1,0 +1,29 @@
+{
+  "name": "@estraflow/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/server.ts",
+    "start": "tsx --env-file=../../.env src/server.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "tsx --env-file=../../.env --test --test-concurrency=1 test/**/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@estraflow/backend": "*",
+    "@estraflow/core": "*",
+    "@fastify/cookie": "^11.1.6",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@temporalio/client": "^1.11.7",
+    "better-auth": "^1.7.32",
+    "fastify": "^5.1.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "license": "AGPL-3.0-only"
+}
