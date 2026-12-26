@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   },
   "license": "AGPL-3.0-only"
 }
