@@ -41,7 +41,7 @@ FROM server AS worker
 CMD ["node", "--import", "tsx", "apps/worker/src/main.ts"]
 
 # ---------- web: static files behind nginx, which also proxies the API paths ----------
-FROM nginx:1.27-alpine AS web
+FROM nginx:1.31-alpine AS web
 COPY deploy/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 ENV API_UPSTREAM=api:8787
