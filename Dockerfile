@@ -4,7 +4,7 @@
 #   docker build --target web    -t estraflow-web .
 # docker-compose.prod.yml builds all three.
 
-FROM node:20.19-bookworm-slim AS deps
+FROM node:26.15-bookworm-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/core/package.json packages/core/
@@ -21,7 +21,7 @@ COPY apps apps
 RUN npm run build -w @estraflow/core && npm run build -w @estraflow/backend && npm run build -w @estraflow/web
 
 # ---------- server base: source + dependencies, run with tsx ----------
-FROM node:20.19-bookworm-slim AS server
+FROM node:26.15-bookworm-slim AS server
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app /app
