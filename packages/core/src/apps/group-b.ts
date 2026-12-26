@@ -1,0 +1,300 @@
+/**
+ * Connector group B: catalogue entries (steps, connectors, permissions, help). Owned by the group-b connectors engineer.
+ * Project tools (Trello, Asana, ClickUp, monday.com, Jira, GitHub), shops and payments (Shopify, WooCommerce, Shiprocket,
+ * Cashfree, PayPal) and databases (Supabase, Postgres, MySQL). All connect with keys the customer pastes in Connections.
+ */
+import type { AppGroup } from './types.js';
+import type { StepDef } from '../steps.js';
+
+const json = (o: unknown) => JSON.stringify(o, null, 2);
+const WORK = 'Work and docs', SHOP = 'Shops and payments', DATA = 'Databases';
+const YES_NO = ['No', 'Yes'] as const;
+
+// Fictional sample events for test runs. No real people, companies or accounts.
+export const SAMPLES_B = {
+  trello: { event: 'card moved', cardId: '64f1c0ffee0000000000c4d1', cardName: 'Call Kaveri Foods about the renewal', cardUrl: 'https://trello.com/c/AbCd1234', boardName: 'Sales pipeline', fromList: 'To do', toList: 'Doing', by: 'Asha Menon', at: '2026-12-20T10:15:00Z' },
+  asana: { event: 'task added', taskId: '1209000000000001', name: 'Prepare the onboarding pack for Lotus Retail', notes: 'Use the new template.', assignee: 'Rohan Das', dueOn: '2027-01-08', projectId: '1209000000000100', url: 'https://app.asana.com/0/1209000000000100/1209000000000001' },
+  clickup: { event: 'taskCreated', taskId: '86c1abcde', name: 'Ship sample box to Kaveri Foods', status: 'to do', listId: '901200000001', url: 'https://app.clickup.com/t/86c1abcde', by: 'Meera Iyer' },
+  monday: { event: 'create_item', itemId: '1234567890', itemName: 'New supplier: Sahyadri Packaging', boardId: '9876543210', groupName: 'This week', columnValues: {}, at: '2026-12-20T10:15:00Z' },
+  jira: { event: 'jira:issue_created', key: 'OPS-42', summary: 'Invoice upload fails for large PDFs', issueType: 'Bug', status: 'To Do', priority: 'High', project: 'OPS', reporter: 'Asha Menon', url: 'https://yourteam.atlassian.net/browse/OPS-42' },
+  github: { event: 'issues', action: 'opened', repo: 'lotus-retail/storefront', number: 87, title: 'Checkout button hidden on small phones', body: 'Steps to reproduce…', user: 'rohan-das', url: 'https://github.com/lotus-retail/storefront/issues/87' },
+  shopify: { orderId: 'gid://shopify/Order/5550000000001', orderNumber: '#1001', email: 'priya@kaverifoods.example', customerName: 'Priya Nair', phone: '+91 98xxxxxx12', total: '2499.00', currency: 'INR', financialStatus: 'paid', items: [{ title: 'Filter coffee 500 g', quantity: 2, price: '1249.50' }], shippingCity: 'Pune', createdAt: '2026-12-20T10:15:00Z' },
+  woocommerce: { orderId: 4021, number: '4021', status: 'processing', total: '1899.00', currency: 'INR', email: 'meera@example.com', customerName: 'Meera Iyer', phone: '+91 98xxxxxx45', items: [{ name: 'Handloom cotton saree', quantity: 1, total: '1899.00' }], city: 'Kochi', createdAt: '2026-12-20T10:15:00' },
+  cashfree: { event: 'PAYMENT_SUCCESS_WEBHOOK', orderId: 'order_1001', paymentId: '5114910000001', amount: 1499, currency: 'INR', method: 'upi', customerName: 'Rohan Das', customerEmail: 'rohan@lotusretail.example', customerPhone: '9999999999', paidAt: '2026-12-20T15:45:11+05:30' },
+  paypal: { event: 'PAYMENT.CAPTURE.COMPLETED', captureId: '2GG279541U471931P', amount: '120.00', currency: 'USD', status: 'COMPLETED', invoiceId: 'INV2-ABCD-1234', payerEmail: 'buyer@example.com', at: '2026-12-20T10:15:00Z' },
+};
+
+const trig = (label: string, glyph: string, color: string, key: string, desc: string, fields: StepDef['fields'], sample: unknown, sub: StepDef['sub']): StepDef =>
+  ({ cat: 'trigger', label, glyph, color, key, trigger: true, desc, fields: [...fields, { k: 'sample', l: 'Sample event (test runs)', t: 'code', rows: 7, d: json(sample) }], sub });
+const ROW = '{\n  "name": "{{form.submission.name}}",\n  "email": "{{form.submission.email}}"\n}';
+
+const steps: Record<string, StepDef> = {
+  // ---------------------------------------------------------------- triggers
+  'trigger.trello': trig('Card created or moved (Trello)', 'TR', '#0079BF', 'card', 'Start when a card is added or moved on a board',
+    [{ k: 'board', l: 'Board (paste its link)', d: '', req: true, h: 'Open the board in Trello and copy the address from the browser, like https://trello.com/b/AbCd1234/sales.' },
+     { k: 'event', l: 'Start when', t: 'select', o: ['A card is created', 'A card is moved', 'A card is created or moved'], d: 'A card is created or moved' },
+     { k: 'list', l: 'Only cards moved into this list (optional)', d: '' }], SAMPLES_B.trello, c => c.event),
+  'trigger.asana': trig('New task (Asana)', 'AS', '#F06A6A', 'task', 'Start when a task is added to a project',
+    [{ k: 'project', l: 'Project (paste its link)', d: '', req: true, h: 'Open the project in Asana and copy the address from the browser.' }], SAMPLES_B.asana, c => c.project),
+  'trigger.clickup': trig('Task created or updated (ClickUp)', 'CU', '#7B68EE', 'task', 'Start when a task is created or changed',
+    [{ k: 'list', l: 'List (paste its link)', d: '', req: true, h: 'Open the list in ClickUp and copy the address from the browser, like https://app.clickup.com/9012345/v/li/901200000001.' },
+     { k: 'event', l: 'Start when', t: 'select', o: ['A task is created', 'A task is updated', 'A task is created or updated'], d: 'A task is created' }], SAMPLES_B.clickup, c => c.event),
+  'trigger.monday': trig('New item (monday.com)', 'MO', '#FF3D57', 'item', 'Start when an item is added to a board',
+    [{ k: 'board', l: 'Board (paste its link)', d: '', req: true, h: 'Open the board and copy the address, like https://yourteam.monday.com/boards/9876543210.' }], SAMPLES_B.monday, c => c.board),
+  'trigger.jira': trig('Issue created (Jira)', 'JI', '#0C66E4', 'issue', 'Start when an issue is created',
+    [{ k: 'project', l: 'Only this project key (optional)', d: '', h: 'The letters before the issue number, like OPS in OPS-42.' }], SAMPLES_B.jira, c => c.project || 'Any project'),
+  'trigger.github': trig('New issue, pull request or push (GitHub)', 'GH', '#24292F', 'github', 'Start on a GitHub repository event',
+    [{ k: 'repo', l: 'Repository (owner/name or link)', d: '', req: true, h: 'Like lotus-retail/storefront, or paste the repository address.' },
+     { k: 'event', l: 'Start when', t: 'select', o: ['A new issue is opened', 'A new pull request is opened', 'Code is pushed'], d: 'A new issue is opened' },
+     { k: 'branch', l: 'Only pushes to this branch (optional)', d: '' }], SAMPLES_B.github, c => `${c.repo} · ${c.event}`),
+  'trigger.shopify': trig('New order (Shopify)', 'SH', '#5E8E3E', 'order', 'Start when your shop gets an order', [], SAMPLES_B.shopify, () => 'New order'),
+  'trigger.woocommerce': trig('New order (WooCommerce)', 'WC', '#7F54B3', 'order', 'Start when your store gets an order', [], SAMPLES_B.woocommerce, () => 'New order'),
+  'trigger.cashfree': trig('Payment received (Cashfree)', 'CF', '#6933D3', 'payment', 'Start when a customer pays', [], SAMPLES_B.cashfree, () => 'Payment success'),
+  'trigger.paypal': trig('Payment received (PayPal)', 'PP', '#003087', 'payment', 'Start when a PayPal payment is completed', [], SAMPLES_B.paypal, () => 'Payment captured'),
+
+  // ---------------------------------------------------------------- Trello
+  'trello.card': { cat: 'app', group: WORK, label: 'Trello: add a card', glyph: 'TR', color: '#0079BF', key: 'card', desc: 'Add a card to a list',
+    fields: [{ k: 'board', l: 'Board (paste its link)', d: '', req: true, h: 'Open the board in Trello and copy the address from the browser.' },
+      { k: 'list', l: 'List name', d: 'To do', req: true }, { k: 'name', l: 'Card title', d: '', req: true }, { k: 'desc', l: 'Description', t: 'textarea', d: '' },
+      { k: 'due', l: 'Due date (optional)', d: '', ph: '2027-01-31' }],
+    sub: c => `${c.list} · ${c.name}` },
+  'trello.move': { cat: 'app', group: WORK, label: 'Trello: move a card', glyph: 'T→', color: '#0079BF', key: 'card', desc: 'Move a card to another list',
+    fields: [{ k: 'card', l: 'Card (link or ID)', d: '', req: true, h: 'Open the card and copy the address, like https://trello.com/c/AbCd1234. You can also use {{card.cardId}} from the trigger.' },
+      { k: 'list', l: 'Move to list (name)', d: 'Done', req: true }],
+    sub: c => `→ ${c.list}` },
+
+  // ---------------------------------------------------------------- Asana
+  'asana.task': { cat: 'app', group: WORK, label: 'Asana: create a task', glyph: 'AS', color: '#F06A6A', key: 'task', desc: 'Add a task to a project',
+    fields: [{ k: 'project', l: 'Project (paste its link)', d: '', req: true, h: 'Open the project in Asana and copy the address from the browser.' },
+      { k: 'name', l: 'Task name', d: '', req: true }, { k: 'notes', l: 'Details', t: 'textarea', d: '' },
+      { k: 'assignee', l: 'Assign to (email, optional)', d: '' }, { k: 'due', l: 'Due date (optional)', d: '', ph: '2027-01-31' }],
+    sub: c => c.name },
+  'asana.comment': { cat: 'app', group: WORK, label: 'Asana: add a comment', glyph: 'A✎', color: '#F06A6A', key: 'comment', desc: 'Comment on a task',
+    fields: [{ k: 'task', l: 'Task (link or ID)', d: '', req: true }, { k: 'text', l: 'Comment', t: 'textarea', d: '', req: true }],
+    sub: c => c.text },
+
+  // ---------------------------------------------------------------- ClickUp
+  'clickup.task': { cat: 'app', group: WORK, label: 'ClickUp: create a task', glyph: 'CU', color: '#7B68EE', key: 'task', desc: 'Add a task to a list',
+    fields: [{ k: 'list', l: 'List (paste its link)', d: '', req: true, h: 'Open the list in ClickUp and copy the address from the browser.' },
+      { k: 'name', l: 'Task name', d: '', req: true }, { k: 'description', l: 'Details', t: 'textarea', d: '' },
+      { k: 'priority', l: 'Priority', t: 'select', o: ['None', 'Urgent', 'High', 'Normal', 'Low'], d: 'None' },
+      { k: 'status', l: 'Status (optional)', d: '' }, { k: 'due', l: 'Due date (optional)', d: '', ph: '2027-01-31' }],
+    sub: c => c.name },
+
+  // ---------------------------------------------------------------- monday.com
+  'monday.item': { cat: 'app', group: WORK, label: 'monday.com: add an item', glyph: 'MO', color: '#FF3D57', key: 'item', desc: 'Add an item to a board',
+    fields: [{ k: 'board', l: 'Board (paste its link)', d: '', req: true, h: 'Open the board and copy the address, like https://yourteam.monday.com/boards/9876543210.' },
+      { k: 'group', l: 'Group (optional)', d: '', h: 'The group name, like "This week". Leave empty for the top group.' },
+      { k: 'name', l: 'Item name', d: '', req: true },
+      { k: 'columns', l: 'Column values (optional)', t: 'code', rows: 4, d: '{}', h: 'Column ID and value, like {"status": "Working on it"}. Leave as {} to skip.' }],
+    sub: c => c.name },
+  'monday.update': { cat: 'app', group: WORK, label: 'monday.com: update columns', glyph: 'M✎', color: '#FF3D57', key: 'item', desc: 'Change column values on an item',
+    fields: [{ k: 'board', l: 'Board (paste its link)', d: '', req: true }, { k: 'item', l: 'Item ID', d: '', req: true, h: 'Use {{item.itemId}} from the trigger, or the number in the item’s address.' },
+      { k: 'columns', l: 'Column values', t: 'code', rows: 4, d: '{\n  "status": "Done"\n}', req: true }],
+    sub: c => c.item },
+
+  // ---------------------------------------------------------------- Jira
+  'jira.issue': { cat: 'app', group: WORK, label: 'Jira: create an issue', glyph: 'JI', color: '#0C66E4', key: 'issue', desc: 'Open an issue in a project',
+    fields: [{ k: 'project', l: 'Project key', d: '', req: true, h: 'The letters before issue numbers, like OPS in OPS-42.' },
+      { k: 'type', l: 'Issue type', d: 'Task', h: 'As named in your project: Task, Bug, Story…' },
+      { k: 'summary', l: 'Summary', d: '', req: true }, { k: 'description', l: 'Description', t: 'textarea', d: '' }],
+    sub: c => `${c.project} · ${c.summary}` },
+  'jira.comment': { cat: 'app', group: WORK, label: 'Jira: add a comment', glyph: 'J✎', color: '#0C66E4', key: 'comment', desc: 'Comment on an issue',
+    fields: [{ k: 'issue', l: 'Issue key', d: '', req: true, ph: 'OPS-42' }, { k: 'text', l: 'Comment', t: 'textarea', d: '', req: true }],
+    sub: c => c.issue },
+  'jira.transition': { cat: 'app', group: WORK, label: 'Jira: change status', glyph: 'J→', color: '#0C66E4', key: 'issue', desc: 'Move an issue to another status',
+    fields: [{ k: 'issue', l: 'Issue key', d: '', req: true, ph: 'OPS-42' }, { k: 'status', l: 'New status', d: 'Done', req: true, h: 'The status name as shown on the issue, like In Progress or Done.' }],
+    sub: c => `${c.issue} → ${c.status}` },
+
+  // ---------------------------------------------------------------- GitHub
+  'github.issue': { cat: 'app', group: WORK, label: 'GitHub: create an issue', glyph: 'GH', color: '#24292F', key: 'issue', desc: 'Open an issue in a repository',
+    fields: [{ k: 'repo', l: 'Repository (owner/name or link)', d: '', req: true }, { k: 'title', l: 'Title', d: '', req: true },
+      { k: 'body', l: 'Details', t: 'textarea', d: '' }, { k: 'labels', l: 'Labels (comma separated, optional)', d: '' }],
+    sub: c => c.title },
+  'github.comment': { cat: 'app', group: WORK, label: 'GitHub: comment on an issue or pull request', glyph: 'G✎', color: '#24292F', key: 'comment', desc: 'Add a comment',
+    fields: [{ k: 'repo', l: 'Repository (owner/name or link)', d: '', req: true }, { k: 'number', l: 'Issue or pull request number', d: '', req: true, ph: '87' },
+      { k: 'text', l: 'Comment', t: 'textarea', d: '', req: true }],
+    sub: c => `#${c.number}` },
+
+  // ---------------------------------------------------------------- Shopify
+  'shopify.order': { cat: 'app', group: SHOP, label: 'Shopify: get an order', glyph: 'SH', color: '#5E8E3E', key: 'order', desc: 'Look up an order and its items',
+    fields: [{ k: 'order', l: 'Order number or ID', d: '', req: true, ph: '#1001', h: 'The order number shown in Shopify, like #1001, or {{order.orderId}} from the trigger.' }],
+    sub: c => c.order },
+  'shopify.note': { cat: 'app', group: SHOP, label: 'Shopify: add a note or tags to an order', glyph: 'S✎', color: '#5E8E3E', key: 'order', desc: 'Add a note or tags to an order',
+    fields: [{ k: 'order', l: 'Order number or ID', d: '', req: true, ph: '#1001' }, { k: 'note', l: 'Note to add (optional)', t: 'textarea', d: '' },
+      { k: 'tags', l: 'Tags to add (comma separated, optional)', d: '' }],
+    sub: c => c.order },
+  'shopify.discount': { cat: 'app', group: SHOP, label: 'Shopify: create a discount code', glyph: 'S%', color: '#5E8E3E', key: 'discount', desc: 'Make a discount code for your shop',
+    fields: [{ k: 'code', l: 'Code', d: '', req: true, ph: 'THANKYOU10' }, { k: 'kind', l: 'Discount', t: 'select', o: ['Percent off', 'Amount off'], d: 'Percent off' },
+      { k: 'value', l: 'Value', t: 'number', d: '10', req: true, h: 'For percent off, 10 means 10%. For amount off, the amount in your shop’s currency.' },
+      { k: 'days', l: 'Valid for (days, optional)', t: 'number', d: '30' }, { k: 'limit', l: 'How many times it can be used (optional)', t: 'number', d: '1' },
+      { k: 'once', l: 'Once per customer', t: 'select', o: YES_NO, d: 'Yes' }],
+    sub: c => c.code },
+
+  // ---------------------------------------------------------------- WooCommerce
+  'woocommerce.status': { cat: 'app', group: SHOP, label: 'WooCommerce: update order status', glyph: 'WC', color: '#7F54B3', key: 'order', desc: 'Change an order’s status',
+    fields: [{ k: 'order', l: 'Order number', d: '', req: true, h: 'Use {{order.orderId}} from the trigger, or the number shown in WooCommerce.' },
+      { k: 'status', l: 'New status', t: 'select', o: ['processing', 'on-hold', 'completed', 'cancelled', 'refunded', 'failed', 'pending'], d: 'completed' },
+      { k: 'note', l: 'Private note to add (optional)', d: '' }],
+    sub: c => `#${c.order} → ${c.status}` },
+
+  // ---------------------------------------------------------------- Shiprocket
+  'shiprocket.order': { cat: 'app', group: SHOP, label: 'Shiprocket: create a shipment', glyph: 'SR', color: '#7329F0', key: 'shipment', desc: 'Create an order to ship in Shiprocket',
+    fields: [{ k: 'orderId', l: 'Your order number', d: '', req: true }, { k: 'name', l: 'Customer name', d: '', req: true }, { k: 'phone', l: 'Customer phone (10 digits)', d: '', req: true },
+      { k: 'email', l: 'Customer email', d: '', req: true }, { k: 'address', l: 'Address', t: 'textarea', rows: 2, d: '', req: true }, { k: 'city', l: 'City', d: '', req: true },
+      { k: 'state', l: 'State', d: '', req: true }, { k: 'pincode', l: 'PIN code', d: '', req: true },
+      { k: 'items', l: 'Items', t: 'code', rows: 4, d: '[\n  { "name": "Filter coffee 500 g", "sku": "FC-500", "units": 1, "price": 499 }\n]', req: true },
+      { k: 'payment', l: 'Payment', t: 'select', o: ['Prepaid', 'COD'], d: 'Prepaid' },
+      { k: 'weight', l: 'Package weight (kg)', t: 'number', d: '0.5', req: true }, { k: 'size', l: 'Package size in cm (length x breadth x height)', d: '20x15x10', req: true },
+      { k: 'pickup', l: 'Pickup location name', d: 'Primary', req: true, h: 'As named in Shiprocket › Settings › Pickup addresses.' }],
+    sub: c => `${c.orderId} → ${c.city}` },
+  'shiprocket.track': { cat: 'app', group: SHOP, label: 'Shiprocket: track a shipment', glyph: 'S⌕', color: '#7329F0', key: 'tracking', desc: 'Get where a shipment is now',
+    fields: [{ k: 'awb', l: 'Tracking number (AWB) or shipment ID', d: '', req: true }, { k: 'by', l: 'This is a', t: 'select', o: ['Tracking number (AWB)', 'Shipment ID'], d: 'Tracking number (AWB)' }],
+    sub: c => c.awb },
+
+  // ---------------------------------------------------------------- Cashfree
+  'cashfree.link': { cat: 'app', group: SHOP, label: 'Cashfree: create a payment link', glyph: 'CF', color: '#6933D3', key: 'link', desc: 'Make a link a customer can pay with',
+    fields: [{ k: 'amount', l: 'Amount', t: 'number', d: '', req: true }, { k: 'currency', l: 'Currency', d: 'INR' }, { k: 'purpose', l: 'What it is for', d: '', req: true },
+      { k: 'phone', l: 'Customer phone', d: '', req: true }, { k: 'name', l: 'Customer name (optional)', d: '' }, { k: 'email', l: 'Customer email (optional)', d: '' },
+      { k: 'notify', l: 'Cashfree sends the link by SMS and email', t: 'select', o: YES_NO, d: 'No' }],
+    sub: c => `${c.amount} ${c.currency || 'INR'} · ${c.purpose}` },
+
+  // ---------------------------------------------------------------- PayPal
+  'paypal.invoice': { cat: 'app', group: SHOP, label: 'PayPal: create an invoice', glyph: 'PP', color: '#003087', key: 'invoice', desc: 'Create (and send) an invoice',
+    fields: [{ k: 'email', l: 'Customer email', d: '', req: true }, { k: 'item', l: 'What it is for', d: '', req: true }, { k: 'amount', l: 'Amount', t: 'number', d: '', req: true },
+      { k: 'currency', l: 'Currency', d: 'USD' }, { k: 'note', l: 'Note to the customer (optional)', t: 'textarea', d: '' },
+      { k: 'send', l: 'Send it now', t: 'select', o: ['Yes', 'No, keep it as a draft'], d: 'Yes' }],
+    sub: c => `${c.amount} ${c.currency || 'USD'} → ${c.email}` },
+
+  // ---------------------------------------------------------------- Supabase
+  'supabase.insert': { cat: 'app', group: DATA, label: 'Supabase: add a row', glyph: 'SB', color: '#3ECF8E', key: 'row', desc: 'Add a row to a table',
+    fields: [{ k: 'table', l: 'Table', d: '', req: true }, { k: 'row', l: 'Row', t: 'code', rows: 5, d: ROW, req: true }],
+    sub: c => c.table },
+  'supabase.select': { cat: 'app', group: DATA, label: 'Supabase: find rows', glyph: 'S?', color: '#3ECF8E', key: 'rows', desc: 'Look up rows where a column equals a value',
+    fields: [{ k: 'table', l: 'Table', d: '', req: true }, { k: 'column', l: 'Where column (optional)', d: '' }, { k: 'value', l: 'Equals', d: '' }, { k: 'max', l: 'At most', t: 'number', d: '50' }],
+    sub: c => c.table },
+  'supabase.update': { cat: 'app', group: DATA, label: 'Supabase: update rows', glyph: 'S✎', color: '#3ECF8E', key: 'rows', desc: 'Change rows where a column equals a value',
+    fields: [{ k: 'table', l: 'Table', d: '', req: true }, { k: 'column', l: 'Where column', d: '', req: true }, { k: 'value', l: 'Equals', d: '', req: true },
+      { k: 'set', l: 'New values', t: 'code', rows: 4, d: '{\n  "status": "contacted"\n}', req: true }],
+    sub: c => `${c.table} where ${c.column} = ${c.value}` },
+
+  // ---------------------------------------------------------------- Postgres and MySQL
+  'postgres.query': { cat: 'app', group: DATA, label: 'Postgres: run a query', glyph: 'PG', color: '#336791', key: 'query', desc: 'Run SQL and get the rows back',
+    raw: ['sql'],
+    fields: [{ k: 'sql', l: 'Query', t: 'code', rows: 5, d: 'select id, name, email\nfrom customers\nwhere city = $1\norder by id desc', req: true, h: 'Write $1, $2… where values go and list them below. Values are never pasted into the query.' },
+      { k: 'params', l: 'Values for $1, $2… (one per line)', t: 'textarea', rows: 3, d: 'Pune' },
+      { k: 'allowChanges', l: 'Allow changes', t: 'select', o: YES_NO, d: 'No', h: 'Leave on No to only read data. Choose Yes only if this query must add, change or delete data.' },
+      { k: 'max', l: 'At most (rows)', t: 'number', d: '200' }],
+    sub: c => (c.allowChanges === 'Yes' ? 'Can change data' : 'Read only') },
+  'postgres.insert': { cat: 'app', group: DATA, label: 'Postgres: add a row', glyph: 'P+', color: '#336791', key: 'row', desc: 'Add a row to a table',
+    fields: [{ k: 'table', l: 'Table', d: '', req: true, ph: 'public.leads' }, { k: 'row', l: 'Row', t: 'code', rows: 5, d: ROW, req: true }],
+    sub: c => c.table },
+  'mysql.query': { cat: 'app', group: DATA, label: 'MySQL: run a query', glyph: 'MY', color: '#00758F', key: 'query', desc: 'Run SQL and get the rows back',
+    raw: ['sql'],
+    fields: [{ k: 'sql', l: 'Query', t: 'code', rows: 5, d: 'select id, name, email\nfrom customers\nwhere city = ?\norder by id desc', req: true, h: 'Write ? where values go and list them below. Values are never pasted into the query.' },
+      { k: 'params', l: 'Values for each ? (one per line)', t: 'textarea', rows: 3, d: 'Pune' },
+      { k: 'allowChanges', l: 'Allow changes', t: 'select', o: YES_NO, d: 'No', h: 'Leave on No to only read data. Choose Yes only if this query must add, change or delete data.' },
+      { k: 'max', l: 'At most (rows)', t: 'number', d: '200' }],
+    sub: c => (c.allowChanges === 'Yes' ? 'Can change data' : 'Read only') },
+  'mysql.insert': { cat: 'app', group: DATA, label: 'MySQL: add a row', glyph: 'M+', color: '#00758F', key: 'row', desc: 'Add a row to a table',
+    fields: [{ k: 'table', l: 'Table', d: '', req: true, ph: 'leads' }, { k: 'row', l: 'Row', t: 'code', rows: 5, d: ROW, req: true }],
+    sub: c => c.table },
+};
+
+const connectors: AppGroup['connectors'] = {
+  trello: { name: 'Trello', glyph: 'TR', color: '#0079BF', auth: 'token', apps: 'Boards and cards',
+    scopes: { 'cards:write': 'Add and move cards on your boards', webhooks: 'Hear when cards are added or moved' },
+    note: 'Needs your Trello API key and a token you create from it. Add the API secret too if a workflow starts from Trello.' },
+  asana: { name: 'Asana', glyph: 'AS', color: '#F06A6A', auth: 'token', apps: 'Projects and tasks',
+    scopes: { 'tasks:write': 'Create tasks and add comments', webhooks: 'Hear when tasks are added' } },
+  clickup: { name: 'ClickUp', glyph: 'CU', color: '#7B68EE', auth: 'token', apps: 'Lists and tasks',
+    scopes: { 'tasks:write': 'Create tasks in your lists', webhooks: 'Hear when tasks are created or changed' } },
+  monday: { name: 'monday.com', glyph: 'MO', color: '#FF3D57', auth: 'token', apps: 'Boards and items',
+    scopes: { 'boards:write': 'Add items and change column values', webhooks: 'Hear when items are added' } },
+  jira: { name: 'Jira', glyph: 'JI', color: '#0C66E4', auth: 'token', apps: 'Issues and comments',
+    scopes: { 'issues:write': 'Create issues, add comments and change status', webhooks: 'Hear when issues are created' },
+    note: 'Starting a workflow from Jira needs a Jira admin to add one webhook (EstraFlow shows the address).' },
+  github: { name: 'GitHub', glyph: 'GH', color: '#24292F', auth: 'token', apps: 'Issues, pull requests and pushes',
+    scopes: { 'issues:write': 'Create issues and comments', webhooks: 'Hear about new issues, pull requests and pushes' },
+    note: 'Use a fine-grained token limited to the repositories you need.' },
+  shopify: { name: 'Shopify', glyph: 'SH', color: '#5E8E3E', auth: 'token', apps: 'Orders and discounts',
+    scopes: { 'orders:write': 'Read orders and add notes and tags', 'discounts:write': 'Create discount codes', webhooks: 'Hear about new orders' },
+    note: 'Uses an access token from a custom app you create in your Shopify admin.' },
+  woocommerce: { name: 'WooCommerce', glyph: 'WC', color: '#7F54B3', auth: 'token', apps: 'Orders',
+    scopes: { 'orders:write': 'Change order status and add notes', webhooks: 'Hear about new orders' } },
+  shiprocket: { name: 'Shiprocket', glyph: 'SR', color: '#7329F0', auth: 'token', apps: 'Shipments and tracking',
+    scopes: { 'orders:write': 'Create shipments', tracking: 'Check where shipments are' },
+    note: 'Use a separate API user (Shiprocket › Settings › API), not your own login.' },
+  cashfree: { name: 'Cashfree', glyph: 'CF', color: '#6933D3', auth: 'token', apps: 'Payment links and payments',
+    scopes: { 'links:write': 'Create payment links', webhooks: 'Hear when customers pay' } },
+  paypal: { name: 'PayPal', glyph: 'PP', color: '#003087', auth: 'token', apps: 'Invoices and payments',
+    scopes: { 'invoicing:write': 'Create and send invoices', webhooks: 'Hear when payments complete' } },
+  supabase: { name: 'Supabase', glyph: 'SB', color: '#3ECF8E', auth: 'token', apps: 'Tables',
+    scopes: { 'rows:write': 'Read, add and change rows in your tables' },
+    note: 'The secret key can see every table. Keep it only in EstraFlow.' },
+  postgres: { name: 'Postgres', glyph: 'PG', color: '#336791', auth: 'token', apps: 'Your Postgres database',
+    scopes: { 'sql:read': 'Run queries that read data', 'sql:write': 'Add rows, and make changes when a step allows it' },
+    note: 'Best with a database user that can only reach the tables you need.' },
+  mysql: { name: 'MySQL', glyph: 'MY', color: '#00758F', auth: 'token', apps: 'Your MySQL database',
+    scopes: { 'sql:read': 'Run queries that read data', 'sql:write': 'Add rows, and make changes when a step allows it' },
+    note: 'Best with a database user that can only reach the tables you need.' },
+};
+
+const auth: AppGroup['auth'] = {
+  'trigger.trello': ['trello', 'webhooks'], 'trello.card': ['trello', 'cards:write'], 'trello.move': ['trello', 'cards:write'],
+  'trigger.asana': ['asana', 'webhooks'], 'asana.task': ['asana', 'tasks:write'], 'asana.comment': ['asana', 'tasks:write'],
+  'trigger.clickup': ['clickup', 'webhooks'], 'clickup.task': ['clickup', 'tasks:write'],
+  'trigger.monday': ['monday', 'webhooks'], 'monday.item': ['monday', 'boards:write'], 'monday.update': ['monday', 'boards:write'],
+  'trigger.jira': ['jira', 'webhooks'], 'jira.issue': ['jira', 'issues:write'], 'jira.comment': ['jira', 'issues:write'], 'jira.transition': ['jira', 'issues:write'],
+  'trigger.github': ['github', 'webhooks'], 'github.issue': ['github', 'issues:write'], 'github.comment': ['github', 'issues:write'],
+  'trigger.shopify': ['shopify', 'webhooks'], 'shopify.order': ['shopify', 'orders:write'], 'shopify.note': ['shopify', 'orders:write'], 'shopify.discount': ['shopify', 'discounts:write'],
+  'trigger.woocommerce': ['woocommerce', 'webhooks'], 'woocommerce.status': ['woocommerce', 'orders:write'],
+  'shiprocket.order': ['shiprocket', 'orders:write'], 'shiprocket.track': ['shiprocket', 'tracking'],
+  'trigger.cashfree': ['cashfree', 'webhooks'], 'cashfree.link': ['cashfree', 'links:write'],
+  'trigger.paypal': ['paypal', 'webhooks'], 'paypal.invoice': ['paypal', 'invoicing:write'],
+  'supabase.insert': ['supabase', 'rows:write'], 'supabase.select': ['supabase', 'rows:write'], 'supabase.update': ['supabase', 'rows:write'],
+  'postgres.query': ['postgres', 'sql:read'], 'postgres.insert': ['postgres', 'sql:write'],
+  'mysql.query': ['mysql', 'sql:read'], 'mysql.insert': ['mysql', 'sql:write'],
+};
+
+const help: AppGroup['help'] = {
+  'trigger.trello': { what: 'Starts when a card is added to a Trello board or moved to another list.', example: 'When a card moves to "Won", send the customer a thank-you email.' },
+  'trigger.asana': { what: 'Starts when a task is added to an Asana project.', example: 'When a task lands in "Client requests", post it in #support.' },
+  'trigger.clickup': { what: 'Starts when a task is created or changed in a ClickUp list.', example: 'When a task is created in "Orders", add a row to the orders sheet.' },
+  'trigger.monday': { what: 'Starts when an item is added to a monday.com board.', example: 'When a new supplier is added, email the purchase team.' },
+  'trigger.jira': { what: 'Starts when an issue is created in Jira.', example: 'When a bug is reported in OPS, tell the on-call person on Slack.' },
+  'trigger.github': { what: 'Starts when someone opens an issue or pull request, or pushes code, in a GitHub repository.', example: 'When a new issue is opened, ask AI to label it and post it in #dev.' },
+  'trigger.shopify': { what: 'Starts when your Shopify shop gets a new order.', example: 'Each new order sends a WhatsApp thank-you to the buyer.' },
+  'trigger.woocommerce': { what: 'Starts when your WooCommerce store gets a new order.', example: 'Each new order creates a Shiprocket shipment.' },
+  'trigger.cashfree': { what: 'Starts when a customer pays you through Cashfree.', example: 'When a payment succeeds, mark the invoice paid in the sheet.' },
+  'trigger.paypal': { what: 'Starts when a PayPal payment is completed.', example: 'When a payment completes, email the receipt to the team.' },
+  'trello.card': { what: 'Adds a card to a list on a Trello board.', example: 'Add each new lead to "To do" on the Sales board.' },
+  'trello.move': { what: 'Moves a Trello card to another list on the same board.', example: 'Move the card to "Done" once the invoice is paid.' },
+  'asana.task': { what: 'Creates a task in an Asana project, with details, an owner and a due date if you like.', example: 'Create "Call Priya" in the Sales project, due Friday.' },
+  'asana.comment': { what: 'Adds a comment to an Asana task.', example: 'Note on the task that the customer has paid.' },
+  'clickup.task': { what: 'Creates a task in a ClickUp list.', example: 'Create a task for every support email.' },
+  'monday.item': { what: 'Adds an item to a monday.com board, with column values if you like.', example: 'Add each new order to the "Orders" board.' },
+  'monday.update': { what: 'Changes column values on a monday.com item.', example: 'Set the status to "Done" when the parcel is delivered.' },
+  'jira.issue': { what: 'Creates an issue in a Jira project.', example: 'Open a bug in OPS for every failed payment.' },
+  'jira.comment': { what: 'Adds a comment to a Jira issue.', example: 'Add the customer’s reply to OPS-42.' },
+  'jira.transition': { what: 'Moves a Jira issue to another status, like In Progress or Done.', example: 'Move OPS-42 to Done when the fix is shipped.' },
+  'github.issue': { what: 'Opens an issue in a GitHub repository.', example: 'Turn each bug report form into an issue.' },
+  'github.comment': { what: 'Adds a comment to a GitHub issue or pull request.', example: 'Thank the person who opened the issue.' },
+  'shopify.order': { what: 'Looks up a Shopify order: customer, items, totals and status.', example: 'Get order #1001 to write a personal thank-you.' },
+  'shopify.note': { what: 'Adds a note or tags to a Shopify order. Existing notes and tags are kept.', example: 'Tag big orders as "VIP".' },
+  'shopify.discount': { what: 'Creates a discount code in your Shopify shop.', example: 'Give each new customer a 10% code for their next order.' },
+  'woocommerce.status': { what: 'Changes the status of a WooCommerce order, with a private note if you like.', example: 'Mark the order completed when the parcel is delivered.' },
+  'shiprocket.order': { what: 'Creates an order in Shiprocket so it can be shipped. Choosing a courier is still done in Shiprocket.', example: 'Every paid order becomes a Shiprocket order from your Primary pickup address.' },
+  'shiprocket.track': { what: 'Gets the latest status of a Shiprocket shipment.', example: 'Check each morning and tell customers when parcels are out for delivery.' },
+  'cashfree.link': { what: 'Creates a Cashfree payment link you can send to a customer.', example: 'Send a ₹1,499 payment link on WhatsApp after a booking.' },
+  'paypal.invoice': { what: 'Creates a PayPal invoice and sends it to the customer, or keeps it as a draft.', example: 'Invoice a client $120 for the consulting call.' },
+  'supabase.insert': { what: 'Adds a row to a Supabase table.', example: 'Save each sign-up to the "leads" table.' },
+  'supabase.select': { what: 'Finds rows in a Supabase table where a column equals a value.', example: 'Find the customer whose email is {{form.submission.email}}.' },
+  'supabase.update': { what: 'Changes the rows in a Supabase table that match a column and value.', example: 'Set status to "paid" where order_id is {{payment.orderId}}.' },
+  'postgres.query': { what: 'Runs a SQL query on your Postgres database and gives back the rows. It only reads data unless you allow changes.', example: 'Get yesterday’s orders for the daily report.' },
+  'postgres.insert': { what: 'Adds a row to a Postgres table.', example: 'Save every form entry in public.leads.' },
+  'mysql.query': { what: 'Runs a SQL query on your MySQL database and gives back the rows. It only reads data unless you allow changes.', example: 'Count this week’s new customers.' },
+  'mysql.insert': { what: 'Adds a row to a MySQL table.', example: 'Save every form entry in the leads table.' },
+};
+
+export const GROUP_B: AppGroup = { steps, auth, connectors, help };

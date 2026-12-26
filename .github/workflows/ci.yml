@@ -1,0 +1,46 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: estraflow, POSTGRES_PASSWORD: estraflow, POSTGRES_DB: estraflow }
+        ports: ["15433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U estraflow" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: cp .env.example .env
+      - name: Build shared packages
+        run: npm run build -w @estraflow/core && npm run build -w @estraflow/backend
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build web app
+        run: npm run build -w @estraflow/web
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: |
+          docker build --target api -t estraflow-api .
+          docker build --target worker -t estraflow-worker .
+          docker build --target web -t estraflow-web .

@@ -1,0 +1,65 @@
+# Local infrastructure for EstraFlow development.
+# Postgres holds app data; Temporal (dev server, its own SQLite) runs workflows durably.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: estraflow
+      POSTGRES_PASSWORD: estraflow
+      POSTGRES_DB: estraflow
+    ports: ["15433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estraflow"]
+      interval: 3s
+      retries: 20
+  temporal:
+    image: temporalio/temporal:latest
+    user: "0:0"   # the dev server needs to write its SQLite file to the volume
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/data/temporal.db"]
+    ports: ["7233:7233", "8233:8233"]
+    volumes: [temporaldata:/data]
+
+  # ---------- AI agent memory (optional): docker compose --profile memory up -d ----------
+  # Graphiti (getzep/graphiti, Apache-2.0) builds a temporal knowledge graph of what agents learn, stored in Neo4j.
+  # Graphiti's REST server uses OpenAI for fact extraction and embeddings: set GRAPHITI_OPENAI_API_KEY in .env.
+  # Without it the service still starts (healthcheck passes) but cannot store or search, so EstraFlow keeps using
+  # Postgres memory and GET /api/agent/memory/status lists what is missing. The server has no auth: bind to localhost only.
+  # Optional extra env for graphiti: MODEL_NAME (LLM for extraction), OPENAI_BASE_URL (an OpenAI-compatible endpoint).
+  neo4j:
+    image: neo4j:5.26.19-community
+    profiles: ["memory"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-estraflow-dev-only}
+      NEO4J_server_memory_heap_max__size: 1G
+    ports: ["127.0.0.1:17575:7474", "127.0.0.1:17788:7687"]
+    volumes: [neo4jdata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+  graphiti:
+    image: zepai/graphiti:1.0.1
+    profiles: ["memory"]
+    depends_on:
+      neo4j: { condition: service_healthy }
+    environment:
+      OPENAI_API_KEY: ${GRAPHITI_OPENAI_API_KEY:-not-set}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-estraflow-dev-only}
+      DB_BACKEND: neo4j
+      PORT: "8000"
+    ports: ["127.0.0.1:18000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthcheck')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+volumes:
+  pgdata:
+  temporaldata:
+  neo4jdata:
