@@ -1022,3 +1022,5 @@ a.btn{text-decoration:none}
 .vnone{padding:10px;color:var(--muted);font-size:13px}
 .tsetup p{margin:4px 0}.tsetup .copyable{cursor:pointer;word-break:break-all}
 .appsearch{width:100%;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--text);font:inherit}
+.lib-connect{margin:8px 0 10px;padding:10px 12px;border:1px dashed var(--accent-line);border-radius:10px;background:var(--accent-soft);font-size:12.5px;display:flex;flex-direction:column;gap:8px}
+.lib-connect>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

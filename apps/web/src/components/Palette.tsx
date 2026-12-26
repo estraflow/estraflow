@@ -5,7 +5,7 @@
  */
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { CONNECTORS, STEPS, STEP_HELP, stepColor, type StepDef } from '@estraflow/core';
-import { addNodeNear } from '../state/actions';
+import { addNodeNear, can, connectDemo, openConsent, toast } from '../state/actions';
 import { useStore } from '../state/store';
 import { DND_TYPE } from './Canvas';
 
@@ -85,6 +85,21 @@ function Tile({ k }: { k: string }) {
     </button>
   );
 }
+/** Shown for an app that is not connected: connect it (the app's own sign-in, or its key) or try it with a demo account. */
+function ConnectBar({ id, name, connected }: { id: string; name: string; connected: boolean }) {
+  if (connected) return null;
+  if (!can('editor')) return <div className="lib-connect"><span>{name} is not connected. Ask an admin or editor to connect it.</span></div>;
+  return (
+    <div className="lib-connect">
+      <span>{name} is not connected yet.</span>
+      <div>
+        <button className="btn small primary" onClick={() => openConsent(id)}>Connect {name}</button>
+        <button className="linkbtn small" onClick={() => void connectDemo([id]).then(() => toast(`Demo ${name} account added. Nothing is really sent.`))}>Try with a demo</button>
+      </div>
+    </div>
+  );
+}
+
 function AppGrid({ connected, open }: { connected: Set<string>; open: (id: string) => void }) {
   const ordered = [...APPS].sort((a, b) => Number(connected.has(b.id)) - Number(connected.has(a.id)) || a.name.localeCompare(b.name));
   return (
@@ -114,6 +129,15 @@ export function Palette() {
     .filter(([, t, s]) => s > 0 && inTab(t, tab))
     .sort((a, b) => b[2] - a[2] || a[1].label.localeCompare(b[1].label))
     .slice(0, 80), [query, tab]);
+
+  // The app the search is about ("shopify", "google sheets"), when the top results all belong to one app.
+  const searchedApp = useMemo(() => {
+    if (!query) return null;
+    const named = APPS.find(a => a.name.toLowerCase().startsWith(query) || query.startsWith(a.name.toLowerCase()));
+    if (named) return named;
+    const top = results.slice(0, 3).map(([, t]) => t.conn).filter(Boolean);
+    return top.length && top.every(c => c === top[0]) ? APPS.find(a => a.id === top[0]) ?? null : null;
+  }, [query, results]);
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') { if (q) setQ(''); else (e.target as HTMLInputElement).blur(); e.stopPropagation(); return; }
@@ -147,6 +171,7 @@ export function Palette() {
       <div className="lib-body" id="lib-results" role="listbox" aria-label="Steps">
         {query ? (
           results.length ? <>
+            {searchedApp && <ConnectBar id={searchedApp.id} name={searchedApp.name} connected={connected.has(searchedApp.id)} />}
             <div className="lib-h">{results.length === 80 ? 'Top 80 results' : `${results.length} result${results.length > 1 ? 's' : ''}`}</div>
             {results.map(([k, t], i) => <Row key={k} k={k} t={t} active={i === idx} onHover={() => setIdx(i)} />)}
             <p className="lib-hint">↑ ↓ to move · Enter adds it after the selected step</p>
@@ -155,6 +180,7 @@ export function Palette() {
           <>
             <button className="lib-back" onClick={() => setOpenApp(null)}>← All apps</button>
             <div className="lib-apphead"><span className="ic" style={{ background: app.color }}>{app.glyph}</span><div><b>{app.name}</b><span>{connected.has(app.id) ? '● Connected' : 'Not connected yet'} · {app.steps.length} steps</span></div></div>
+            <ConnectBar id={app.id} name={app.name} connected={connected.has(app.id)} />
             {app.steps.some(([, t]) => t.trigger) && <><div className="lib-h">Triggers</div>{app.steps.filter(([, t]) => t.trigger).map(([k, t]) => <Row key={k} k={k} t={t} />)}</>}
             <div className="lib-h">Actions</div>{app.steps.filter(([, t]) => !t.trigger).map(([k, t]) => <Row key={k} k={k} t={t} />)}
           </>
