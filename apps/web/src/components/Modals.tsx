@@ -75,7 +75,7 @@ function ConnectionsModal() {
     <Modal title="Your apps" onClose={closeModal}>
       <p className="muted" style={{ marginTop: 0 }}>Connect an app once and every automation can use it. You sign in with the app itself, so EstraFlow never sees your password.</p>
       <input className="appsearch" autoFocus placeholder="Search apps: Shopify, invoices, WhatsApp…" value={q} onChange={e => setQ(e.target.value)} aria-label="Search apps" />
-      {!apps.length && <p className="muted">No app matches “{q}”. You can still reach any app with an API using the web request step (Advanced).</p>}
+      {!apps.length && <p className="muted">No app matches “{q}”. You can still reach any app with an API using the web request step (turn off Easy mode).</p>}
       <div className="appcards">
         {apps.map(([k, C]) => {
           const list = conns.filter(c => c.app === k);

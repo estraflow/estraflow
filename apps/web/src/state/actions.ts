@@ -1302,16 +1302,18 @@ export async function pauseWorkflowById(id: string, paused: boolean): Promise<vo
 
 /* ------------------------------------------------------------ simple mode */
 
-const advKey = (me: Me): string => 'estraflow.advanced.' + me.user.id;
+const modeKey = (me: Me): string => 'estraflow.mode.' + me.user.id;
+/** Advanced (the canvas) is the default; Easy mode is one switch away. On a phone, Easy mode is the default. */
 function loadPrefs(me: Me): void {
-  let adv = false;
-  try { adv = localStorage.getItem(advKey(me)) === '1'; } catch { /* ignore */ }
-  setState({ advanced: adv });
+  let mode: string | null = null;
+  try { mode = localStorage.getItem(modeKey(me)); } catch { /* ignore */ }
+  const phone = typeof window !== 'undefined' && window.innerWidth < 720;
+  setState({ advanced: mode ? mode === 'advanced' : !phone });
 }
-/** Advanced mode shows the canvas and technical settings. Remembered per person. */
+/** Advanced shows the canvas and technical settings; Easy mode shows plain steps. Remembered per person. */
 export function setAdvanced(on: boolean): void {
   const me = getState().me;
-  try { if (me) localStorage.setItem(advKey(me), on ? '1' : '0'); } catch { /* ignore */ }
+  try { if (me) localStorage.setItem(modeKey(me), on ? 'advanced' : 'easy'); } catch { /* ignore */ }
   setState({ advanced: on, picker: null, menuOpen: false });
   if (on) requestAnimationFrame(() => requestAnimationFrame(fitView));
 }

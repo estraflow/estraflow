@@ -20,7 +20,7 @@ flowchart LR
 
 | Part | Technology | Responsibility |
 |---|---|---|
-| Web app (`apps/web`) | React 18, React Flow, Vite | Simple and Advanced editors, activity, approvals, apps, settings |
+| Web app (`apps/web`) | React 18, React Flow, Vite | Canvas editor and Easy mode, activity, approvals, apps, settings |
 | API (`apps/api`) | Node.js, Fastify, Zod | Accounts and workspaces, workflows and versions, runs and approvals, connections and sign-in with apps, MCP server, REST API `/v1`, webhook, form and chat triggers |
 | Worker (`apps/worker`) | Temporal TypeScript SDK | Runs workflows durably: interpreter, step executors, connectors, AI agents, memory |
 | Core (`packages/core`) | TypeScript, Zod | Shared step catalogue and help text, `{{ }}` expressions, validation, recipes, plans, API contract |
@@ -47,7 +47,7 @@ A workflow is a versioned JSON document of steps and connections:
 }
 ```
 
-- Each step has a type from the catalogue (`packages/core/src/steps.ts`), a `key`, and its settings. Later steps use earlier outputs with `{{key.field}}`; the Simple editor shows these as named chips.
+- Each step has a type from the catalogue (`packages/core/src/steps.ts`), a `key`, and its settings. Later steps use earlier outputs with `{{key.field}}`; Easy mode shows these as named chips.
 - Output ports depend on the step: `out`; `true`/`false` for if/else; one per path for switch; `each`/`done` for loops; `error` when a step's failure is routed onward.
 - Editing changes the draft. Turning a workflow on freezes the draft as a numbered version, which triggers run until it is turned off or replaced. Older versions can be restored.
 

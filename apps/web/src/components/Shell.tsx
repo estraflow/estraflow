@@ -221,12 +221,12 @@ function EditorHeader() {
   );
 }
 
-/** The one Advanced switch: the canvas and technical settings. Remembered per person. */
+/** The Easy mode switch: plain steps instead of the canvas. Remembered per person. */
 function AdvancedSwitch() {
-  const on = useStore(s => s.advanced);
+  const easy = !useStore(s => s.advanced);
   return (
-    <label className="advsw hide-phone" title="Show the canvas and technical settings">
-      <input type="checkbox" role="switch" checked={on} onChange={e => setAdvanced(e.target.checked)} /><span>Advanced</span>
+    <label className="advsw" title="Easy mode: your automation as plain steps, with the technical settings hidden">
+      <input type="checkbox" role="switch" checked={easy} onChange={e => setAdvanced(!e.target.checked)} /><span>Easy mode</span>
     </label>
   );
 }

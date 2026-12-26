@@ -7,7 +7,7 @@ Apps: Trello, Asana, ClickUp, monday.com, Jira, GitHub, Shopify, WooCommerce, Sh
 - Every app is tested the same way: **1. get the key → 2. connect it → 3. run a ready recipe**.
 - To connect: open **Your apps**, find the app, paste what it asks for and press **Save**. Each box has a
   **"Where do I find this?"** hint. A green tick means the key works. If you see a red message, read it: it says what to fix.
-- Ready recipes use **Simple mode**: **New automation › When:** *Only when I press Run* **› Then:** pick the step named in the recipe,
+- Ready recipes use **Easy mode** (the switch next to the automation’s name): **New automation › When:** *Only when I press Run* **› Then:** pick the step named in the recipe,
   fill the boxes shown, then press **Run**. You should see a green "Done" line, and the change in the app itself.
 - Recipes that start from the app ("When a card is moved…") need EstraFlow to be reachable from the internet. Ask the developer which
   address to use. Then **turn the automation on**: EstraFlow adds the webhook in the app itself (for Jira and Cashfree it shows the address and what to do there).

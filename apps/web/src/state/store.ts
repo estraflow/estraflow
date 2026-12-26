@@ -86,7 +86,7 @@ export interface State {
   ctxMenu: CtxMenuState | null;
   /** Ask the agent inspector to scroll to a section (set when a tool chip on the canvas is clicked). */
   agentFocus: { node: string; section: 'tools' | 'memory' | 'guardrails'; n: number } | null;
-  /** Advanced mode (the canvas and technical settings). Off by default; remembered per user. */
+  /** Advanced mode (the canvas and technical settings). On by default (Easy mode is the alternative); remembered per user. */
   advanced: boolean;
   /** Everything waiting for someone's OK. null = not loaded or not available. */
   approvals: Approval[] | null;
@@ -103,7 +103,7 @@ let state: State = {
   runs: [], run: null, selStep: null, detailTab: 'summary', runPanelOpen: false, showStatuses: false, starting: false, deciding: false,
   triggerSetup: null, modal: null, consent: null, picker: null, menuOpen: false, railMenu: null, toast: null,
   theme: initialTheme(), pendingDeletes: [], planNotice: null, settingsTab: 'workspace', tableId: null, routeQuery: {}, agentChat: null, agentFocus: null, ctxMenu: null,
-  advanced: false, approvals: null, focusField: null,
+  advanced: true, approvals: null, focusField: null,
 };
 
 const listeners = new Set<() => void>();

@@ -212,7 +212,7 @@ export function SimpleEditor() {
             <div className="sloose">
               <div className="sgl">Not connected (these never run)</div>
               {recipe.loose.map(n => <Line key={n.id} node={n} />)}
-              <p className="muted small">Switch on Advanced to connect them, or remove them.</p>
+              <p className="muted small">Turn off Easy mode to connect them, or remove them.</p>
             </div>
           )}
           <SimpleActivity />
@@ -279,7 +279,7 @@ function SimplePanel({ wf, node, onChangeStart }: { wf: Workflow; node: FlowNode
       {T.trigger && editable && <button className="linkbtn small" style={{ marginBottom: 12 }} onClick={onChangeStart}>Start it another way…</button>}
       {T.conn && <SimpleConn node={node} />}
       <fieldset className="fs" disabled={!editable}>
-        {codeOnly ? <p className="muted">This step is set up in Advanced mode.</p> : fields.map(f => <Question key={f.k} wf={wf} node={node} f={f} groups={groups} />)}
+        {codeOnly ? <p className="muted">Turn off Easy mode to set up this step.</p> : fields.map(f => <Question key={f.k} wf={wf} node={node} f={f} groups={groups} />)}
         {node.type === 'trigger.form' && <p className="muted small">EstraFlow gives you a link to the form when you turn it on.</p>}
         {node.type === 'trigger.mailbox' && <p className="muted small">Forward emails to this address. EstraFlow never needs your inbox password.</p>}
       </fieldset>
@@ -349,7 +349,7 @@ function Question({ wf, node, f: f0, groups }: { wf: Workflow; node: FlowNode; f
     if (node.type === 'delay' && f.k === 'seconds') input = <DelayInput value={val} onChange={v => setConfig(node.id, f.k, v)} />;
     else input = <input type="number" value={val} onChange={e => setConfig(node.id, f.k, e.target.value)} />;
   } else if (f.src === 'workflows') {
-    input = <p className="muted small">Choose the automation in Advanced mode.</p>;
+    input = <p className="muted small">Turn off Easy mode to choose the automation.</p>;
   } else {
     input = <DataInput value={val} onChange={v => setConfig(node.id, f.k, v)} doc={wf.doc} groups={groups} multiline={f.t === 'textarea'} placeholder={f.ph} label={f.l} invalid={bad} />;
   }

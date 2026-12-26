@@ -5,12 +5,12 @@
 The first public release.
 
 **Building**
-- Simple mode (the default): automations read as plain sentences; add steps by what they do (Send, Notify, Save, Look up, Ask AI, Wait for my OK, Repeat for each), then pick the app.
+- Easy mode (one switch; the default on phones): automations read as plain sentences; add steps by what they do (Send, Notify, Save, Look up, Ask AI, Wait for my OK, Repeat for each), then pick the app.
 - "What should EstraFlow do for you?": describe an automation and it is built for you (any AI provider).
 - 19 recipes, suggested by role and type of business.
 - Pick real sheets, tabs, columns, channels, calendars, files, databases and tables from menus; earlier data appears as named chips.
 - "Write it for me" drafts messages and emails in your business's tone.
-- Advanced mode: the visual canvas with branches, switches, loops, sub-workflows, error paths, code, web requests, versions.
+- The visual canvas (the default): branches, switches, loops, sub-workflows, error paths, code, web requests, versions.
 
 **Running**
 - "Try it" previews what an automation would send, without sending, and checks every app account and permission first.

@@ -6,7 +6,7 @@ Seventeen apps that connect with a key: Telegram, Discord, Twilio, MSG91, Exotel
 - Use a test account in each app, not your company's live one. Use your own phone number and email as the "customer".
 - Every test below follows the same three steps: **1. Get the key**, **2. Connect it**, **3. Run a ready recipe**.
 - **Connect it** always means: open **Your apps**, find the app, click **Connect**, paste the details, click **Save**. A green "works" message means the key is right. Every box has a **Where do I find this?** hint.
-- **Run a ready recipe** in **Simple mode**: create a new automation, choose how it starts, then **Add a step** (every app is listed under Send, Notify, Save or Look up; type its name to search).
+- **Run a ready recipe** in **Easy mode** (the switch next to the automation’s name): create a new automation, choose how it starts, then **Add a step** (every app is listed under Send, Notify, Save or Look up; type its name to search).
 - For a recipe that starts with **Only when I press Run**, press **Run** and open the run to see what happened.
 - **Recipes that start from another app** (Telegram, Jotform, Tally, Cal.com, Freshdesk) need EstraFlow to be on the internet (ask your admin for the EstraFlow address). Turn the automation **on**: EstraFlow connects the app itself, or shows a short note at the top of the automation with what to do in the other app.
 - If something fails, the run shows a short plain message saying what to fix. Copy it into your test notes.

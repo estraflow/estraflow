@@ -7,7 +7,7 @@ All of them connect with one **Connect** button (a sign-in), not a key.
 - Your admin first sets up each app once (docs/connectors-setup.md, "Group C"). Until then the app offers a **demo account**: everything works but nothing is sent.
 - Use test accounts: a Google test user, a Microsoft 365 developer tenant, a Salesforce Developer Edition org, a QuickBooks sandbox company,
   the Xero **Demo Company**, a Zoho Books trial organisation, a spare Dropbox account and a Zoom account. Use your own email as the "customer".
-- Every test has three steps: **1. Connect**, **2. Check**, **3. Run a ready recipe** (Simple mode: new workflow › how it starts › Add a step).
+- Every test has three steps: **1. Connect**, **2. Check**, **3. Run a ready recipe** (Easy mode: new workflow › how it starts › Add a step).
 - **Connect** means: Your apps › the app › **Connect** › sign in › **Allow**. The tab says "Connected — you can close this tab".
 - **Check** means: Your apps › the connection › **Test**. It says "Connected as …".
 - Google Forms, Docs and Contacts, and SharePoint and To Do, ask for one extra permission the first time a workflow uses them

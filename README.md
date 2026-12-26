@@ -11,21 +11,21 @@
   <img src="https://img.shields.io/badge/status-v1.0%20beta-orange" alt="Status: v1.0 beta">
 </p>
 
-<p align="center"><img src="docs/images/simple-editor.png" alt="An automation in EstraFlow's Simple mode" width="860"></p>
+<p align="center"><img src="docs/images/simple-editor.png" alt="An automation in EstraFlow's Easy mode" width="860"></p>
 
 EstraFlow connects the apps a business already uses and does the repetitive work between them: reply to every lead on WhatsApp, log every order and invoice, chase reviews, send the weekly report, and ask you before anything important goes out. It is built for people who are not technical, and it has a full visual canvas, code steps, an API and AI agents for those who are.
 
 ## What it does
 
 - **Describe what you want.** Type "when someone fills my contact form, send them a WhatsApp thank-you and add them to my Leads sheet" and EstraFlow builds it. Or start from a recipe picked for your role and type of business.
-- **Plain steps, not configuration.** An automation reads like a recipe: *When a Shopify order comes in → Send a WhatsApp to the customer → Add a row to the Orders sheet.* Pick your real sheets, channels and lists from menus, and use earlier data as named chips instead of code.
+- **Easy mode: plain steps, not configuration.** Switch on Easy mode and an automation reads like a recipe: *When a Shopify order comes in → Send a WhatsApp to the customer → Add a row to the Orders sheet.* Pick your real sheets, channels and lists from menus, and use earlier data as named chips instead of code.
 - **Try it safely.** "Try it" runs the automation with real or sample data and shows exactly what it *would* send, without sending anything. Then one switch turns it on.
 - **Sign in with your apps.** One "Connect" per app, using the app's own sign-in, or paste a key with a "Where do I find this?" hint. Demo accounts let you try every app first.
 - **Stay in control.** Steps can wait for your OK; approvals arrive by email and in an inbox you can answer from your phone. Every run is described in one sentence, and every problem comes with a fix button ("Reconnect Google").
 - **AI built in, any provider.** Ask AI to write, sort or pull out details, or give an AI agent a goal and the tools it may use. Works with Claude, OpenAI, Gemini or any OpenAI-compatible model, with approval before actions, limits, and memory (a Graphiti knowledge graph or the built-in store).
 - **Works with AI apps.** An MCP server lets Claude, ChatGPT, Cursor and other AI apps run and build automations. There is also a REST API and a website chat widget.
 - **Durable.** Runs execute on [Temporal](https://temporal.io), so they survive restarts, retry failed steps and can wait days for an approval.
-- **Advanced when you need it.** One switch opens the visual canvas with branches, loops, sub-workflows, error paths, code and web requests.
+- **A full visual canvas.** Automations open on the canvas, with branches, loops, sub-workflows, error paths, code and web requests; Easy mode is one switch away.
 
 ## Apps
 
@@ -94,7 +94,7 @@ Apps that use a key (WhatsApp, Telegram, Shopify, Razorpay and 30 more) work as 
 
 | Path | What it is |
 |---|---|
-| `apps/web` | React app: Simple and Advanced editors, home, activity, approvals, apps, settings |
+| `apps/web` | React app: canvas editor and Easy mode, home, activity, approvals, apps, settings |
 | `apps/api` | Fastify API: accounts, automations, runs, connections, MCP server, REST API, triggers |
 | `apps/worker` | Temporal worker: the interpreter, step executors, connectors, AI agents |
 | `packages/core` | Shared step catalogue, help text, recipes, validation and API contract |
