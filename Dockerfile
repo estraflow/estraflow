@@ -18,6 +18,9 @@ FROM deps AS build
 COPY tsconfig.base.json ./
 COPY packages packages
 COPY apps apps
+# A label such as "Staging" shows a banner in the app (empty for production).
+ARG ENV_LABEL=""
+ENV VITE_ENV_LABEL=$ENV_LABEL
 RUN npm run build -w @estraflow/core && npm run build -w @estraflow/backend && npm run build -w @estraflow/web
 
 # ---------- server base: source + dependencies, run with tsx ----------
@@ -44,5 +47,7 @@ CMD ["node", "--import", "tsx", "apps/worker/src/main.ts"]
 FROM nginx:1.27-alpine AS web
 COPY deploy/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
-ENV API_UPSTREAM=api:8787
+ENV API_UPSTREAM=api:8787 \
+    ROBOTS="all" \
+    ROBOTS_TXT="User-agent: *\nAllow: /\n"
 EXPOSE 8080
