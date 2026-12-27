@@ -14,3 +14,9 @@ does not grant rights to use them (see TRADEMARKS.md).
 
 Third-party software keeps its own licence. EstraFlow depends only on permissively licensed
 packages (MIT, Apache-2.0, BSD, ISC); see each package in node_modules for details.
+
+Icons
+- Brand logos from Iconify "logos" (svg-logos by Gil Barbara, CC0-1.0) and Simple Icons (CC0-1.0); Outlook and Excel
+  from vscode-icons (MIT); step icons from Lucide (ISC). A few brands' own site icons are bundled in
+  apps/web/src/assets/logos. All brand names and logos are trademarks of their owners and are shown only to identify
+  the app a user connects to. Built by apps/web/scripts/build-icons.mjs.

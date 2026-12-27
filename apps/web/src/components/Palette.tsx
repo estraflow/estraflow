@@ -4,10 +4,12 @@
  * a short grid of core blocks, and apps as tiles you open to see their triggers and actions.
  */
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { CONNECTORS, STEPS, STEP_HELP, stepColor, type StepDef } from '@estraflow/core';
+import { CONNECTORS, STEPS, STEP_HELP, type StepDef } from '@estraflow/core';
 import { addNodeNear, can, connectDemo, openConsent, toast } from '../state/actions';
 import { useStore } from '../state/store';
 import { DND_TYPE } from './Canvas';
+import { Ic, StepIc } from './common';
+import { appLogo } from '../lib/logos';
 
 export const SEARCH_ID = 'step-search';
 const RECENT_KEY = 'estraflow.recentSteps';
@@ -70,7 +72,7 @@ function Row({ k, t, active, onHover }: { k: string; t: StepDef; active?: boolea
   return (
     <div className={'prow' + (active ? ' on' : '')} draggable role="option" aria-selected={!!active} tabIndex={-1}
       title={STEP_HELP[k]?.what ?? t.desc} onMouseEnter={onHover} onDragStart={e => startDrag(e, k)} onClick={() => add(k)}>
-      <span className="ic" style={{ background: stepColor(k) }} aria-hidden="true">{t.glyph}</span>
+      <StepIc type={k} />
       <span className="pr-main"><span className="pr-t">{t.label}{t.soon && <span className="soon">later</span>}</span><span className="pr-d">{t.desc}</span></span>
       <span className="pr-tag">{t.trigger ? 'Trigger' : app ? '' : t.cat === 'ai' ? 'AI' : ''}</span>
     </div>
@@ -80,7 +82,7 @@ function Tile({ k }: { k: string }) {
   const t = STEPS[k]; if (!t) return null;
   return (
     <button className="ptile" draggable title={STEP_HELP[k]?.what ?? t.desc} onDragStart={e => startDrag(e, k)} onClick={() => add(k)}>
-      <span className="ic" style={{ background: stepColor(k) }} aria-hidden="true">{t.glyph}</span>
+      <StepIc type={k} />
       <span>{t.label.replace(/^Data table: /, 'Table: ')}</span>
     </button>
   );
@@ -106,7 +108,7 @@ function AppGrid({ connected, open }: { connected: Set<string>; open: (id: strin
     <div className="appgrid">
       {ordered.map(a => (
         <button key={a.id} className="apptile" onClick={() => open(a.id)} title={`${a.name}: ${a.steps.length} steps`}>
-          <span className="ic" style={{ background: a.color }}>{a.glyph}{connected.has(a.id) && <i className="conn-dot" aria-label="connected" />}</span>
+          <span className="icwrap"><Ic glyph={a.glyph} color={a.color} logo={appLogo(a.id)} />{connected.has(a.id) && <i className="conn-dot" aria-label="connected" />}</span>
           <span className="an">{a.name.replace(' Business', '')}</span>
         </button>
       ))}
@@ -179,7 +181,7 @@ export function Palette() {
         ) : app ? (
           <>
             <button className="lib-back" onClick={() => setOpenApp(null)}>← All apps</button>
-            <div className="lib-apphead"><span className="ic" style={{ background: app.color }}>{app.glyph}</span><div><b>{app.name}</b><span>{connected.has(app.id) ? '● Connected' : 'Not connected yet'} · {app.steps.length} steps</span></div></div>
+            <div className="lib-apphead"><Ic glyph={app.glyph} color={app.color} logo={appLogo(app.id)} /><div><b>{app.name}</b><span>{connected.has(app.id) ? '● Connected' : 'Not connected yet'} · {app.steps.length} steps</span></div></div>
             <ConnectBar id={app.id} name={app.name} connected={connected.has(app.id)} />
             {app.steps.some(([, t]) => t.trigger) && <><div className="lib-h">Triggers</div>{app.steps.filter(([, t]) => t.trigger).map(([k, t]) => <Row key={k} k={k} t={t} />)}</>}
             <div className="lib-h">Actions</div>{app.steps.filter(([, t]) => !t.trigger).map(([k, t]) => <Row key={k} k={k} t={t} />)}

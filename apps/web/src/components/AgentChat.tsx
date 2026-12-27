@@ -1,4 +1,5 @@
 /** Test chat for an AI agent step: send a message, watch its tool calls live, approve actions, read the reply. */
+import { StepIc } from './common';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { STEPS, type StepRun } from '@estraflow/core';
 import { api, isMissing, type RunWithSteps } from '../api';
@@ -146,7 +147,7 @@ function ChatDrawer({ wfId, nodeId, nodeKey }: { wfId: string; nodeId: string; n
   return (
     <section className="achat" aria-label="Test chat">
       <div className="achat-head">
-        <span className="ic" style={{ background: 'var(--c-ai)' }} aria-hidden="true">AG</span>
+        <StepIc type="ai.agent" />
         <div className="achat-title"><b>Test chat</b><span><code>{nodeKey}</code> · memory: {memory}</span></div>
         <button className="btn small" onClick={reset} disabled={!turns.length}>New conversation</button>
         <button className="btn small icon" onClick={() => setState({ agentChat: null })} aria-label="Close test chat">✕</button>

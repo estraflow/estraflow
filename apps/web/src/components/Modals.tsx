@@ -5,7 +5,7 @@ import {
 } from '@estraflow/core';
 import { setState, useStore } from '../state/store';
 import {
-  can, closeModal, connectMode, createFromRecipe, newWorkflow, openConsent, publish, removeConnection, runTest,
+  can, closeModal, confirmDelete, connectMode, createFromRecipe, newWorkflow, openConsent, publish, removeConnection, runTest,
   startOAuth, submitConsent, submitTokenConnection, toast,
 } from '../state/actions';
 import { NewWorkspaceModal, PasswordModal, TwoFactorModal } from './Account';
@@ -36,6 +36,7 @@ export function Modals() {
       {modal === 'publish' && <PublishModal />}
       {modal === 'shortcuts' && <ShortcutsModal />}
       {modal === 'export' && <ExportModal />}
+      {modal === 'delete' && <DeleteModal />}
       {consent && <ConsentModal key={consent.app + (consent.reconnectId ?? '')} />}
     </>
   );
@@ -47,8 +48,8 @@ function TemplatesModal() {
   const templates = useStore(s => s.templates) as Recipe[];
   const [busy, setBusy] = useState<string | null>(null);
   return (
-    <Modal title="Recipes" onClose={closeModal}>
-      <p className="muted" style={{ marginTop: 0 }}>Ready-made automations. Pick one, change anything you like, then turn it on.</p>
+    <Modal title="Templates" onClose={closeModal}>
+      <p className="muted" style={{ marginTop: 0 }}>Ready-made workflows. Pick one, change anything you like, then turn it on.</p>
       <div className="rgrid">
         {templates.map(t => <RecipeCard key={t.id} t={t} busy={busy === t.id} onUse={() => { setBusy(t.id); void createFromRecipe(t.id).finally(() => setBusy(null)); }} />)}
       </div>
@@ -73,7 +74,7 @@ function ConnectionsModal() {
     .sort((a, b) => rank(b[0]) - rank(a[0]) || a[1].name.localeCompare(b[1].name));
   return (
     <Modal title="Your apps" onClose={closeModal}>
-      <p className="muted" style={{ marginTop: 0 }}>Connect an app once and every automation can use it. You sign in with the app itself, so EstraFlow never sees your password.</p>
+      <p className="muted" style={{ marginTop: 0 }}>Connect an app once and every workflow can use it. You sign in with the app itself, so EstraFlow never sees your password.</p>
       <input className="appsearch" autoFocus placeholder="Search apps: Shopify, invoices, WhatsApp…" value={q} onChange={e => setQ(e.target.value)} aria-label="Search apps" />
       {!apps.length && <p className="muted">No app matches “{q}”. You can still reach any app with an API using the web request step (turn off Easy mode).</p>}
       <div className="appcards">
@@ -85,7 +86,7 @@ function ConnectionsModal() {
               <div className="crow">
                 <Ic glyph={C.glyph} color={C.color} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <b>{C.name}</b>{used && <span className="used">used in this automation</span>}
+                  <b>{C.name}</b>{used && <span className="used">used in this workflow</span>}
                   <div className="muted small">{appBlurb(k, C.scopes)}</div>
                 </div>
                 {editor && !list.length && <button className="btn small primary" onClick={() => openConsent(k)}>Connect</button>}
@@ -267,7 +268,7 @@ function PublishModal() {
   ];
   const go = async () => { setBusy(true); await publish(); setBusy(false); };
   return (
-    <Modal title={wf.status === 'draft' ? `Turn on “${wf.name}”` : `Turn on changes (version ${wf.version})`} narrow onClose={closeModal}>
+    <Modal title={wf.status === 'draft' ? `Publish “${wf.name}”` : `Publish changes (version ${wf.version})`} narrow onClose={closeModal}>
       {rows.filter((r): r is Row => !!r).map(r => (
         <div key={r.t} className="pubrow">
           <span className={'pi ' + r.pi} aria-hidden="true">{{ ok: '✓', warn: '!', bad: '✕', info: 'i' }[r.pi]}</span>
@@ -277,7 +278,7 @@ function PublishModal() {
       {!lr && <div className="row" style={{ marginTop: 10 }}><button className="btn small" onClick={() => { closeModal(); void runTest(); }}>Run a test first</button></div>}
       <div className="row" style={{ marginTop: 16 }}>
         <button className="btn primary" disabled={!!blocking.length || busy} onClick={() => void go()}>
-          {busy ? 'Turning on…' : wf.status === 'draft' ? 'Turn on' : `Turn on version ${wf.version}`}
+          {busy ? 'Publishing…' : wf.status === 'draft' ? 'Publish' : `Publish version ${wf.version}`}
         </button>
         <button className="btn" onClick={closeModal}>Cancel</button>
       </div>
@@ -322,3 +323,43 @@ function ExportModal() {
     </Modal>
   );
 }
+
+/* ---------------------------------------------------------------- delete */
+
+/** Deleting an automation needs the person's password (or, without one, the automation's exact name). */
+function DeleteModal() {
+  const target = useStore(s => s.deleteTarget);
+  const me = useStore(s => s.me);
+  const [hasPw, setHasPw] = useState<boolean | null>(null);
+  const [value, setValue] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api.hasPassword().then(r => setHasPw(r.hasPassword), () => setHasPw(true)); }, []);
+  if (!target) return null;
+  const close = () => setState({ modal: null, deleteTarget: null });
+  const go = async () => {
+    setBusy(true); setErr(null);
+    const e = await confirmDelete(target.id, hasPw === false ? { confirmName: value } : { password: value });
+    setBusy(false); if (e) setErr(e);
+  };
+  const ready = hasPw === false ? value.trim() === target.name.trim() : value.length > 0;
+  return (
+    <Modal title="Delete this workflow?" onClose={close}>
+      <p style={{ marginTop: 0 }}><b>“{target.name}”</b> will stop running and be deleted with its versions and activity. This cannot be undone.</p>
+      {hasPw === null ? <p className="muted">Checking…</p> : (
+        <form onSubmit={e => { e.preventDefault(); if (ready && !busy) void go(); }}>
+          <label className="field">
+            <span>{hasPw ? `Your password${me?.user.email ? ` (${me.user.email})` : ''}` : `Type the workflow’s name to confirm: ${target.name}`}</span>
+            <input autoFocus type={hasPw ? 'password' : 'text'} autoComplete={hasPw ? 'current-password' : 'off'} value={value} onChange={e => setValue(e.target.value)} />
+          </label>
+          {err && <p className="bad small" role="alert">{err}</p>}
+          <div className="row gap" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
+            <button type="button" className="btn" onClick={close}>Cancel</button>
+            <button type="submit" className="btn danger" disabled={!ready || busy}>{busy ? 'Deleting…' : 'Delete workflow'}</button>
+          </div>
+        </form>
+      )}
+    </Modal>
+  );
+}
+

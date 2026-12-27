@@ -85,7 +85,7 @@ export const TEMPLATES: Template[] = [
     ],
     edges: [['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4'], ['n4', 'n5'], ['n5', 'n6']] },
   // ---------- simple recipes for everyday business owners (fictional sample data) ----------
-  { id: 'lead-whatsapp', name: 'Reply to website leads on WhatsApp', course: 'Recipes',
+  { id: 'lead-whatsapp', name: 'Reply to website leads on WhatsApp', course: 'Templates',
     desc: 'When someone fills your website form, send them a WhatsApp reply straight away and add them to your Leads sheet.',
     benefit: 'Never miss a lead: reply on WhatsApp within a minute', roles: ['Sales', 'Marketing'], businesses: ['Any', 'Clinic', 'Real estate', 'Coaching', 'Agency'], minutesSaved: 5, apps: ['whatsapp', 'google'],
     nodes: [
@@ -94,7 +94,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n3', type: 'sheets.append', key: 'logged', x: 620, y: 200, config: { spreadsheet: 'Leads', values: '{{lead.submission.name}}, {{lead.submission.email}}, {{lead.submission.phone}}, {{lead.submission.message}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3']] },
-  { id: 'shop-order-whatsapp', name: 'Thank shop customers on WhatsApp', course: 'Recipes',
+  { id: 'shop-order-whatsapp', name: 'Thank shop customers on WhatsApp', course: 'Templates',
     desc: 'When your Shopify store gets an order, thank the customer on WhatsApp and add the order to your Orders sheet.',
     benefit: 'Every order gets a personal WhatsApp thank-you and lands in your Orders sheet', roles: ['Sales', 'Support', 'Operations'], businesses: ['Online shop'], minutesSaved: 4, apps: ['shopify', 'whatsapp', 'google'],
     nodes: [
@@ -103,7 +103,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n3', type: 'sheets.append', key: 'logged', x: 620, y: 200, config: { spreadsheet: 'Orders', values: '{{order.orderNumber}}, {{order.customerName}}, {{order.phone}}, {{order.total}}, {{order.shippingCity}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3']] },
-  { id: 'shop-order-alert', name: 'New order alert on Telegram', course: 'Recipes',
+  { id: 'shop-order-alert', name: 'New order alert on Telegram', course: 'Templates',
     desc: 'When your Shopify store gets an order, send yourself a Telegram message with the total and log the order in your Orders sheet.',
     benefit: 'Know about every order the moment it comes in, right on your phone', roles: ['Operations', 'Sales'], businesses: ['Online shop', 'Restaurant'], minutesSaved: 1, apps: ['shopify', 'telegram', 'google'],
     nodes: [
@@ -112,7 +112,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n3', type: 'sheets.append', key: 'logged', x: 620, y: 200, config: { spreadsheet: 'Orders', values: '{{order.orderNumber}}, {{order.customerName}}, {{order.total}}, {{order.shippingCity}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3']] },
-  { id: 'shop-review-request', name: 'Ask for a review after delivery', course: 'Recipes',
+  { id: 'shop-review-request', name: 'Ask for a review after delivery', course: 'Templates',
     desc: 'Four days after a Shopify order, send the customer a friendly WhatsApp asking how it went and for a review.',
     benefit: 'More reviews without chasing anyone: a friendly WhatsApp four days after each order', roles: ['Marketing', 'Support'], businesses: ['Online shop'], minutesSaved: 3, apps: ['shopify', 'whatsapp'],
     nodes: [
@@ -121,7 +121,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n3', type: 'whatsapp.send', key: 'ask', x: 620, y: 200, config: { to: '{{order.phone}}', message: 'Hi {{order.customerName}}, hope you are enjoying your order {{order.orderNumber}}! If you have a minute, a short review would mean a lot to us. Just reply here if anything was not right.' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3']] },
-  { id: 'daily-sales-email', name: 'Daily sales summary by email', course: 'Recipes',
+  { id: 'daily-sales-email', name: 'Daily sales summary by email', course: 'Templates',
     desc: "Every morning, read yesterday's sales from your sheet, let AI write a short summary and email it to you.",
     benefit: "Know yesterday's sales before your first coffee, without opening a sheet", roles: ['Sales', 'Operations'], businesses: ['Any', 'Online shop', 'Restaurant'], minutesSaved: 15, apps: ['google'],
     nodes: [
@@ -131,7 +131,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n4', type: 'email.send', key: 'mail', x: 910, y: 200, config: { to: 'me@yourcompany.example', subject: "Yesterday's sales", body: '{{summary.text}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4']] },
-  { id: 'invoice-to-sheet', name: 'Invoice emails into a sheet', course: 'Recipes',
+  { id: 'invoice-to-sheet', name: 'Invoice emails into a sheet', course: 'Templates',
     desc: 'Forward invoice emails to your EstraFlow address. AI reads the invoice number, supplier, amount and due date, and adds a row to your sheet.',
     benefit: 'No more typing invoices into a sheet: forward the email and it is logged', roles: ['Finance'], businesses: ['Any'], minutesSaved: 5, apps: ['google'],
     nodes: [
@@ -140,7 +140,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n3', type: 'sheets.append', key: 'logged', x: 620, y: 200, config: { spreadsheet: 'Invoice register', values: '{{invoice.invoice_number}}, {{invoice.vendor}}, {{invoice.amount}}, {{invoice.due_date}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3']] },
-  { id: 'booking-whatsapp', name: 'Confirm bookings on WhatsApp', course: 'Recipes',
+  { id: 'booking-whatsapp', name: 'Confirm bookings on WhatsApp', course: 'Templates',
     desc: 'When someone books on Calendly, send them a WhatsApp confirmation with the time, and log the booking in a sheet.',
     benefit: 'Fewer no-shows: every booking gets a WhatsApp confirmation', roles: ['Support', 'Sales', 'Operations'], businesses: ['Clinic', 'Coaching', 'Agency'], minutesSaved: 4, apps: ['calendly', 'whatsapp', 'google'],
     nodes: [
@@ -149,7 +149,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n3', type: 'sheets.append', key: 'logged', x: 620, y: 200, config: { spreadsheet: 'Bookings', values: '{{booking.name}}, {{booking.email}}, {{booking.eventType}}, {{booking.startTime}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3']] },
-  { id: 'payment-thanks', name: 'Thank customers when they pay', course: 'Recipes',
+  { id: 'payment-thanks', name: 'Thank customers when they pay', course: 'Templates',
     desc: 'When a Razorpay payment comes in, send the customer a thank-you on WhatsApp and add the payment to your sheet.',
     benefit: 'Every customer hears "thank you" the moment they pay, and your payments sheet stays up to date', roles: ['Finance', 'Sales'], businesses: ['Any', 'Online shop', 'Coaching'], minutesSaved: 4, apps: ['razorpay', 'whatsapp', 'google'],
     nodes: [
@@ -158,7 +158,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n3', type: 'sheets.append', key: 'logged', x: 620, y: 200, config: { spreadsheet: 'Payments', values: '{{payment.id}}, {{payment.email}}, {{payment.amount}}, {{payment.method}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3']] },
-  { id: 'form-route', name: 'Send each enquiry to the right team', course: 'Recipes',
+  { id: 'form-route', name: 'Send each enquiry to the right team', course: 'Templates',
     desc: 'When your contact form is filled, AI decides if it is about sales, support or billing, and posts it in that team’s Slack channel.',
     benefit: 'Every enquiry reaches the right person without anyone sorting the inbox', roles: ['Support', 'Operations'], businesses: ['Any'], minutesSaved: 3, apps: ['slack'],
     nodes: [
@@ -170,7 +170,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n6', type: 'slack.post', key: 'to_billing', x: 910, y: 420, config: { channel: '#billing', message: 'New billing question from {{enquiry.submission.name}} ({{enquiry.submission.email}}):\n{{enquiry.submission.message}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4', 'sales'], ['n3', 'n5', 'support'], ['n3', 'n6', 'billing'], ['n3', 'n5', 'other']] },
-  { id: 'weekly-excel-report', name: 'Weekly report from Excel', course: 'Recipes',
+  { id: 'weekly-excel-report', name: 'Weekly report from Excel', course: 'Templates',
     desc: 'Every Monday, read your Excel tracker, let AI write a short report and email it from Outlook.',
     benefit: 'Your weekly report is in everyone’s inbox on Monday morning, written for you', roles: ['Operations', 'Finance'], businesses: ['Any'], minutesSaved: 20, apps: ['microsoft'],
     nodes: [
@@ -180,7 +180,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n4', type: 'outlook.send', key: 'sent', x: 910, y: 200, config: { to: 'team@yourcompany.example', subject: 'Weekly report', body: '{{report.text}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4']] },
-  { id: 'chat-answers', name: 'Answer customer questions in chat', course: 'Recipes',
+  { id: 'chat-answers', name: 'Answer customer questions in chat', course: 'Templates',
     desc: 'Add a chat box to your website. AI answers questions using only your notes (opening hours, prices, policies), and every question is saved so you can see what people ask.',
     benefit: 'Customers get answers at any hour, from your own notes', roles: ['Support'], businesses: ['Any', 'Online shop', 'Clinic', 'Restaurant'], minutesSaved: 3, apps: [],
     nodes: [
@@ -189,7 +189,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n3', type: 'ai.prompt', key: 'answer', x: 620, y: 200, config: { system: 'You answer customer questions for our business, briefly and kindly. Use ONLY these notes. If the answer is not in the notes, say you will pass the question to the team.\n\nOur notes:\n- Open Monday to Saturday, 10:00 to 19:00. Closed on Sunday.\n- Delivery within 3 working days across India.\n- Returns accepted within 7 days with the receipt.', prompt: '{{chat.message}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3']] },
-  { id: 'feedback-alert', name: 'Get alerted about unhappy customers', course: 'Recipes',
+  { id: 'feedback-alert', name: 'Get alerted about unhappy customers', course: 'Templates',
     desc: 'When someone fills your feedback form, AI reads the mood. Unhappy feedback is posted in Slack right away; all feedback is saved in a sheet.',
     benefit: 'Hear about an unhappy customer in minutes, not at the end of the month', roles: ['Support', 'Operations'], businesses: ['Any', 'Restaurant', 'Clinic', 'Online shop'], minutesSaved: 3, apps: ['slack', 'google'],
     nodes: [
@@ -200,7 +200,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n5', type: 'sheets.append', key: 'logged', x: 1200, y: 200, config: { spreadsheet: 'Feedback', values: '{{feedback.submission.name}}, {{mood.category}}, {{feedback.submission.message}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4', 'true'], ['n4', 'n5'], ['n3', 'n5', 'false']] },
-  { id: 'meeting-reminder', name: "Tomorrow's meetings by email", course: 'Recipes',
+  { id: 'meeting-reminder', name: "Tomorrow's meetings by email", course: 'Templates',
     desc: "Every morning, get one email listing tomorrow's meetings with a short note on each, so nothing catches you out.",
     benefit: "Never be surprised by a meeting: tomorrow's diary lands in your inbox every morning", roles: ['Sales', 'Operations', 'HR'], businesses: ['Any', 'Agency', 'Coaching'], minutesSaved: 5, apps: ['google'],
     nodes: [
@@ -210,7 +210,7 @@ export const TEMPLATES: Template[] = [
       { id: 'n4', type: 'email.send', key: 'mail', x: 910, y: 200, config: { to: 'me@yourcompany.example', subject: "Tomorrow's meetings", body: '{{note.text}}' } },
     ],
     edges: [['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4']] },
-  { id: 'welcome-joiner', name: 'Welcome new team members', course: 'Recipes',
+  { id: 'welcome-joiner', name: 'Welcome new team members', course: 'Templates',
     desc: 'When HR fills the new-joiner form, AI writes a warm welcome email, the team hears about it on Slack, and the joiner is saved to your list.',
     benefit: 'Every new joiner gets a warm welcome on day one, without you writing it', roles: ['HR'], businesses: ['Any'], minutesSaved: 15, apps: ['slack'],
     nodes: [

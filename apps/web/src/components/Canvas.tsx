@@ -3,7 +3,7 @@ import {
   Background, BackgroundVariant, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow,
   type Connection as RFConnection, type Edge, type EdgeProps, type Node, type NodeChange, type NodeProps, type IsValidConnection,
 } from '@xyflow/react';
-import { NODE_H, NODE_W, STEPS, explainStep, nodeIssues, portsOf, stepColor, type FlowNode } from '@estraflow/core';
+import { NODE_H, NODE_W, STEPS, explainStep, nodeIssues, portsOf, type FlowNode } from '@estraflow/core';
 import { useStore } from '../state/store';
 import {
   addNodeAt, can, canConnect, connect, copyNodes, deleteSelected, disconnectNode, duplicateSelected, fitView, flowApi, focusRename,
@@ -12,7 +12,7 @@ import {
 } from '../state/actions';
 import { edgeStatuses, nodeStatuses, statusLabel, type EdgeRunStatus, type NodeRunStatus } from '../state/derive';
 import { setState, type MenuItem } from '../state/store';
-import { copyText } from './common';
+import { copyText, StepIc } from './common';
 import { parseTools, toolLook, useAgentTools, type AgentToolInfo, type ToolLook } from '../lib/agent';
 
 export const DND_TYPE = 'application/x-estraflow-step';
@@ -43,7 +43,7 @@ const StepNodeView = memo(function StepNodeView({ id, data }: NodeProps<StepNode
   return (
     <div className={cls.join(' ') + (multi ? ' multi' : '')} style={agent ? { height: h, width: AGENT_W } : h !== NODE_H ? { height: h } : undefined}>
       {!T?.trigger && <Handle type="target" position={Position.Left} id="in" className="port in" style={{ top: h / 2 - 6 }} />}
-      <div className="ic" style={{ background: stepColor(node.type) }} aria-hidden="true">{T?.glyph ?? '?'}</div>
+      <StepIc type={node.type} />
       <div className="nt">
         <div className="title">{agent && <span className="agent-badge">Agent</span>}{T?.label ?? node.type}</div>
         <div className="sub"><code>{node.key}</code>{issue ? <> · <span className="warn">⚠ {issue}</span></> : note ? <> · <span className="softwarn">{note}</span></> : sub ? ' · ' + sub : ''}</div>
@@ -291,7 +291,7 @@ function CanvasInner() {
             <div className="trigpick">
               {EMPTY_TRIGGERS.map(k => (
                 <button key={k} onClick={() => startWith(k)}>
-                  <span className="ic" style={{ background: stepColor(k) }} aria-hidden="true">{STEPS[k].glyph}</span>
+                  <StepIc type={k} />
                   <span>{STEPS[k].label}<small>{STEPS[k].desc}</small></span>
                 </button>
               ))}

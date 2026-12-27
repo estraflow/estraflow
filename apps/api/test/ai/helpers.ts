@@ -9,7 +9,7 @@ import aiRoutes from '../../src/routes/ai.js';
 import { deps } from '../../src/ai/workflowTools.js';
 import { ensureAiSchema } from '../../src/ai/schema.js';
 
-export async function startApp(): Promise<{ app: FastifyInstance; url: string }> {
+export async function startApp(extra?: (app: FastifyInstance) => Promise<void>): Promise<{ app: FastifyInstance; url: string }> {
   const app = Fastify({ logger: false });
   await app.register(cookie);
   app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string' }, (_req, body, done) => done(null, Object.fromEntries(new URLSearchParams(String(body)))));
@@ -21,6 +21,7 @@ export async function startApp(): Promise<{ app: FastifyInstance; url: string }>
   app.addHook('onRequest', async req => { await authenticate(req); });
   await db.migrateAuth(); await db.migrate(); await ensureAiSchema();
   await app.register(aiRoutes);
+  if (extra) await app.register(extra);
   await app.listen({ port: 0, host: '127.0.0.1' });
   const port = (app.server.address() as any).port;
   return { app, url: `http://127.0.0.1:${port}` };

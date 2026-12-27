@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent } from 'react';
 import {
-  CATS, CONNECTORS, STEPS, STEP_SETTINGS, ancestors, modelLabel, nodeIssues, stepColor, toolName, triggerOf,
+  CATS, CONNECTORS, STEPS, STEP_SETTINGS, ancestors, modelLabel, nodeIssues, toolName, triggerOf,
   type DataTable, type FieldDef, type FlowNode, type Workflow, STEP_HELP, explainStep } from '@estraflow/core';
 import { api } from '../api';
 import { useStore } from '../state/store';
@@ -8,7 +8,7 @@ import {
   can, deleteSelected, duplicateSelected, go, openConsent, renameKey, setAi, setConfig, setConnection, setDescription,
 } from '../state/actions';
 import { appsUsed, connFor, lastOutput, refPaths, type RefPath } from '../state/derive';
-import { Ic, JsonView } from './common';
+import { Ic, JsonView, StepIc } from './common';
 import { AgentSettings } from './AgentPanel';
 import { aiLive, useModels } from '../lib/models';
 
@@ -244,7 +244,7 @@ function StepPanel({ wf, node }: { wf: Workflow; node: FlowNode }) {
   return (
     <>
       <div className="insp-head">
-        <div className="ic" style={{ background: stepColor(node.type) }} aria-hidden="true">{T.glyph}</div>
+        <StepIc type={node.type} />
         <div><h3>{T.label}</h3><div className="cat">{CATS[T.cat].label}{T.soon ? ' · arrives with EstraHQ' : ''}</div></div>
       </div>
       <HowItWorks node={node} />

@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { Me, Member, Role, Workspace, ApiToken, PlanId } from '@estraflow/core';
 import { q } from './db.js';
 import { newId } from './crypto.js';
+import { verifyPassword } from 'better-auth/crypto';
 
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 const token = (bytes = 32) => randomBytes(bytes).toString('base64url');
@@ -89,3 +90,24 @@ export async function tokenContext(t: string): Promise<AuthContext | null> {
   const r = (await q(`update api_tokens set last_used_at=now() where token_hash=$1 and revoked_at is null returning id, workspace_id, name, scopes`, [sha256(t)])).rows[0];
   return r ? { userId: null, workspaceId: r.workspace_id, role: r.scopes.includes('build') ? 'editor' : 'viewer', actor: `token:${r.name}`, via: 'token', tokenScopes: r.scopes } : null;
 }
+
+// ---------------------------------------------------------------- confirming risky actions
+/** Checks a signed-in person's password before a risky action (deleting an automation).
+ *  'none' = the account has no password (signed up with Google, Microsoft or a magic link). */
+const attempts = new Map<string, { n: number; until: number }>();
+export async function confirmPassword(userId: string, password: string): Promise<'ok' | 'wrong' | 'none' | 'locked'> {
+  const a = attempts.get(userId);
+  if (a && a.until > Date.now() && a.n >= 5) return 'locked';
+  const row = (await q(`select password from account where "userId"=$1 and "providerId"='credential' and password is not null limit 1`, [userId])).rows[0];
+  if (!row) return 'none';
+  const ok = !!password && await verifyPassword({ hash: row.password, password }).catch(() => false);
+  if (ok) { attempts.delete(userId); return 'ok'; }
+  const cur = a && a.until > Date.now() ? a : { n: 0, until: Date.now() + 10 * 60_000 };
+  attempts.set(userId, { n: cur.n + 1, until: cur.until });
+  return 'wrong';
+}
+/** Whether the person has a password (decides what the delete box asks for). */
+export async function hasPassword(userId: string): Promise<boolean> {
+  return !!(await q(`select 1 from account where "userId"=$1 and "providerId"='credential' and password is not null limit 1`, [userId])).rows[0];
+}
+

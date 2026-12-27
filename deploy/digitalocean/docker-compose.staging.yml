@@ -1,0 +1,18 @@
+# Staging on one DigitalOcean droplet. Used together with ../../docker-compose.prod.yml:
+#   docker compose -f docker-compose.prod.yml -f deploy/digitalocean/docker-compose.staging.yml --env-file .env.staging up -d --build
+# Nothing listens on a public port: Cloudflare Tunnel (cloudflared) connects out to Cloudflare, and
+# Cloudflare Access decides who may open staging. Postgres runs in Docker (staging data can be wiped).
+services:
+  web:
+    build: { context: ., target: web, args: { ENV_LABEL: "Staging" } }
+    ports: !reset []
+    environment:
+      ROBOTS: "noindex, nofollow"
+      ROBOTS_TXT: "User-agent: *\nDisallow: /\n"
+  cloudflared:
+    image: cloudflare/cloudflared:latest   # pin a version after the first deploy
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on: [web]

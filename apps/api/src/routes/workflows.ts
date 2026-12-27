@@ -41,10 +41,20 @@ export default async function routes(app: FastifyInstance) {
     if (b.ai) await audit(c, 'workflow.ai_access', wf.id, b.ai);
     return wf;
   });
-  app.delete<{ Params: { id: string } }>('/api/workflows/:id', async req => {
+  /** Whether the signed-in person has a password (the delete box asks for it, or for the automation's name). */
+  app.get('/api/account/has-password', async req => { const c = need(req, 'viewer'); return { hasPassword: !!c.userId && await db.hasPassword(c.userId) }; });
+  // Deleting needs the person's password (or, for accounts without one, the automation's exact name).
+  app.delete<{ Params: { id: string }; Body: { password?: string; confirmName?: string } | undefined }>('/api/workflows/:id', async req => {
     const c = need(req, 'editor');
+    const wf = await db.getWorkflow(c.workspaceId, req.params.id); if (!wf) throw notFound();
+    const body = req.body ?? {};
+    if (c.via !== 'session' || !c.userId) throw new HttpError(403, 'Automations can only be deleted by a signed-in person in EstraFlow.');
+    const r = await db.confirmPassword(c.userId, String(body.password ?? ''));
+    if (r === 'locked') throw new HttpError(429, 'Too many wrong passwords. Wait 10 minutes and try again.');
+    if (r === 'wrong') { await audit(c, 'workflow.delete_refused', wf.id); throw new HttpError(403, body.password ? 'That password is not right.' : 'Enter your password to delete this automation.', { needs: 'password' }); }
+    if (r === 'none' && String(body.confirmName ?? '').trim() !== wf.name.trim()) throw new HttpError(403, `Type the automation’s name (“${wf.name}”) to delete it.`, { needs: 'name' });
     await removeSchedule(req.params.id).catch(() => undefined);
-    await db.deleteWorkflow(c.workspaceId, req.params.id); await audit(c, 'workflow.deleted', req.params.id); return { ok: true };
+    await db.deleteWorkflow(c.workspaceId, req.params.id); await audit(c, 'workflow.deleted', req.params.id, { name: wf.name }); return { ok: true };
   });
   app.post<{ Params: { id: string } }>('/api/workflows/:id/duplicate', async req => {
     const c = need(req, 'editor'); const wf = await db.getWorkflow(c.workspaceId, req.params.id); if (!wf) throw notFound();

@@ -1,0 +1,7 @@
+# Optional: reach staging through an SSH tunnel instead of Cloudflare Tunnel.
+# Publishes the web container on the droplet's loopback only (not reachable from the internet):
+#   ssh -i ~/.ssh/estraflow_staging_ed25519 -N -L 8091:127.0.0.1:8080 deploy@<droplet IP>
+# then open http://localhost:8091. Set PUBLIC_URL=http://localhost:8091 in .env.staging while using this.
+services:
+  web:
+    ports: !override ["127.0.0.1:8080:8080"]

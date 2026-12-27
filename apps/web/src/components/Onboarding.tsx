@@ -102,8 +102,8 @@ export function Onboarding() {
       <div className="onbbody">
         {step === 1 && (
           <>
-            <h1>Welcome! Let's set up your first automation.</h1>
-            <p className="muted">It takes about three minutes. First, a little about you, so we can suggest the right recipes.</p>
+            <h1>Welcome! Let's set up your first workflow.</h1>
+            <p className="muted">It takes about three minutes. First, a little about you, so we can suggest the right templates.</p>
             <ProfileForm initial={prof} saveLabel="Continue" onSave={async p => { setProf(p); await saveProfile(p); setStep(2); }} />
           </>
         )}

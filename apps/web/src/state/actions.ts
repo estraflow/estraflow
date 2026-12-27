@@ -84,7 +84,6 @@ export async function boot(): Promise<void> {
     planLimit: msg => setState({ planNotice: msg }),
   });
   window.addEventListener('hashchange', onHash);
-  window.addEventListener('pagehide', flushPendingDeletes);
   window.addEventListener('message', onWindowMessage);
   await checkHealth();
   let me: Me | null = null;
@@ -334,7 +333,7 @@ export function showEditor(): void {
   try { last = localStorage.getItem('estraflow.current'); } catch { /* ignore */ }
   const list = visibleWorkflows();
   const id = (last && list.some(w => w.id === last) ? last : list[0]?.id) ?? null;
-  if (id) void openWorkflow(id); else toast('Create an automation first.');
+  if (id) void openWorkflow(id); else toast('Create a workflow first.');
 }
 
 export function visibleWorkflows(s: State = getState()): Workflow[] {
@@ -352,7 +351,7 @@ export async function openWorkflow(id: string, fresh?: Workflow, runId?: string)
     try { wf = await api.getWorkflow(id); }
     catch (e) {
       setState({ loadingWf: false });
-      toast(e instanceof ApiError && e.status === 404 ? 'That automation no longer exists.' : errMsg(e));
+      toast(e instanceof ApiError && e.status === 404 ? 'That workflow no longer exists.' : errMsg(e));
       if (!getState().wf || getState().wf?.id === id) { setState({ wf: null }); showHome(); }
       return;
     }
@@ -392,7 +391,7 @@ export async function newWorkflow(templateId?: string): Promise<void> {
     setState(s => ({ workflows: [wf, ...s.workflows.filter(x => x.id !== wf.id)] }));
     await openWorkflow(wf.id, wf);
     if (changed) scheduleSave();
-    toast(templateId ? `Added “${wf.name}”. Press Try it to see what it would do.` : 'New automation. Choose when it starts.');
+    toast(templateId ? `Added “${wf.name}”. Press Try it to see what it would do.` : 'New workflow. Choose when it starts.');
   } catch (e) { toast(errMsg(e)); }
 }
 
@@ -407,43 +406,28 @@ export async function duplicateWorkflow(id: string): Promise<void> {
   } catch (e) { toast(errMsg(e)); }
 }
 
-const deleteTimers = new Map<string, ReturnType<typeof setTimeout>>();
-async function reallyDelete(id: string): Promise<void> {
-  deleteTimers.delete(id);
-  try { await api.deleteWorkflow(id); }
-  catch (e) { if (!(e instanceof ApiError && e.status === 404)) toast(errMsg(e)); }
-  setState(s => ({ pendingDeletes: s.pendingDeletes.filter(x => x !== id), workflows: s.workflows.filter(w => w.id !== id) }));
-}
-function flushPendingDeletes(): void {
-  for (const [id, t] of deleteTimers) {
-    clearTimeout(t);
-    try { void fetch(`/api/workflows/${encodeURIComponent(id)}`, { method: 'DELETE', keepalive: true }); } catch { /* ignore */ }
-  }
-  deleteTimers.clear();
-}
-
-/** Deletes after the Undo toast expires, so an accidental delete costs nothing. */
+/** Deleting asks for the person's password first (or the automation's name, for accounts without a password). */
 export async function deleteWorkflow(id: string): Promise<void> {
   setState({ menuOpen: false });
   const s = getState();
-  const name = (s.wf?.id === id ? s.wf.name : s.workflows.find(w => w.id === id)?.name) ?? 'automation';
+  const name = (s.wf?.id === id ? s.wf.name : s.workflows.find(w => w.id === id)?.name) ?? 'workflow';
+  setState({ deleteTarget: { id, name }, modal: 'delete' });
+}
+/** Called by the delete box once the person has confirmed. Returns an error message, or null when deleted. */
+export async function confirmDelete(id: string, confirm: { password?: string; confirmName?: string }): Promise<string | null> {
+  try { await api.deleteWorkflow(id, confirm); }
+  catch (e) { if (!(e instanceof ApiError && e.status === 404)) return errMsg(e); }
+  const s = getState();
   if (s.wf?.id === id) {
-    await flushSave();
     stopPolling();
     setState({ wf: null, run: null, runs: [], sel: null });
     try { localStorage.removeItem('estraflow.current'); } catch { /* ignore */ }
   }
-  setState(st => ({ pendingDeletes: [...st.pendingDeletes, id] }));
+  const name = s.deleteTarget?.name ?? 'workflow';
+  setState(st => ({ workflows: st.workflows.filter(w => w.id !== id), deleteTarget: null, modal: null }));
   showHome();
-  deleteTimers.set(id, setTimeout(() => void reallyDelete(id), 6000));
-  toast(`Deleted “${name}”.`, 6000, {
-    label: 'Undo', fn: () => {
-      clearTimeout(deleteTimers.get(id));
-      deleteTimers.delete(id);
-      setState(st => ({ pendingDeletes: st.pendingDeletes.filter(x => x !== id) }));
-      void openWorkflow(id);
-    },
-  });
+  toast(`Deleted “${name}”.`);
+  return null;
 }
 
 /** Copy server-owned fields (status, versions, lastRun) without touching the locally edited doc. */
@@ -473,7 +457,7 @@ function handleApiError(e: unknown): void {
 export function onPublishClick(): void {
   const wf = getState().wf;
   if (!wf) return;
-  if (wf.status === 'live' && !wf.changed) return toast('This automation is on. Use the switch to turn it off.');
+  if (wf.status === 'live' && !wf.changed) return toast('This workflow is on. Use the switch to turn it off.');
   if (wf.status === 'paused' && !wf.changed) { void setPaused(false); return; }
   openModal(getState().advanced ? 'publish' : 'turnon');
 }
@@ -485,7 +469,7 @@ export async function publish(keepOpen = false): Promise<boolean> {
   try {
     const res = await api.publish(wf.id);
     mergeMeta(res);
-    if (!keepOpen) { closeModal(); toast(`It's on. EstraFlow now runs it: ${triggerSummary(res.doc ?? wf.doc)}.`, 5200); }
+    if (!keepOpen) { closeModal(); toast(getState().advanced ? `Published version ${res.liveVersion ?? ''}. It now runs: ${triggerSummary(res.doc ?? wf.doc)}.` : `It's on. EstraFlow now runs it: ${triggerSummary(res.doc ?? wf.doc)}.`, 5200); }
     void connectTriggerApp(wf.id, res.doc ?? wf.doc);
     return true;
   } catch (e) { handleApiError(e); return false; }
@@ -501,7 +485,7 @@ export async function connectTriggerApp(workflowId: string, doc: WorkflowDoc): P
   const r = await setUpTrigger(workflowId, doc).catch(() => null);
   if (!r) return;
   setState({ triggerSetup: { workflowId, ...r } });
-  if (r.done && !r.warning) toast(r.steps[0] ?? 'Connected: the app now starts this automation.', 5200);
+  if (r.done && !r.warning) toast(r.steps[0] ?? 'Connected: the app now starts this workflow.', 5200);
 }
 
 export async function setPaused(paused: boolean): Promise<void> {
@@ -511,7 +495,7 @@ export async function setPaused(paused: boolean): Promise<void> {
   try {
     const res = paused ? await api.pause(wf.id) : await api.resume(wf.id);
     mergeMeta(res);
-    toast(paused ? 'Turned off. Nothing runs until you turn it back on.' : 'Turned back on.');
+    toast(getState().advanced ? (paused ? 'Paused. Nothing runs until you resume it.' : 'Resumed.') : (paused ? 'Turned off. Nothing runs until you turn it back on.' : 'Turned back on.'));
   } catch (e) { toast(errMsg(e)); }
 }
 export function togglePause(): void { const wf = getState().wf; if (wf) void setPaused(wf.status !== 'paused'); }
@@ -959,7 +943,7 @@ export async function buildWithAi(prompt: string, workflowId?: string): Promise<
       setState({ wf: { ...cur, doc, name: res.name || cur.name, description: res.description || cur.description }, sel: null });
       scheduleSave();
       requestAnimationFrame(() => requestAnimationFrame(fitView));
-      toast("The AI changed this automation. Press Undo to go back.", 5000, { label: 'Undo', fn: undo });
+      toast("The AI changed this workflow. Press Undo to go back.", 5000, { label: 'Undo', fn: undo });
     } else {
       const created = await api.createWorkflow({ name: res.name || 'New workflow' });
       const saved = await api.updateWorkflow(created.id, { doc: wireDoc(res.doc), name: res.name || created.name, description: res.description || '' });
@@ -1469,15 +1453,15 @@ export async function createFromRecipe(templateId: string, open = true): Promise
 
 /** "What should EstraFlow do for you?": the AI drafts an automation; it is saved but not opened. */
 export async function draftFromText(prompt: string): Promise<{ wf: Workflow; res: BuildResult } | null> {
-  if (!can('editor')) { toast('You need the editor role to create automations.'); return null; }
+  if (!can('editor')) { toast('You need the editor role to create workflows.'); return null; }
   try {
     const res = await api.assistantBuild(prompt);
     if (!res?.doc || !Array.isArray(res.doc.nodes)) { toast('That did not work. Try saying it another way.'); return null; }
-    const created = await api.createWorkflow({ name: res.name || 'New automation' });
+    const created = await api.createWorkflow({ name: res.name || 'New workflow' });
     const wf = await api.updateWorkflow(created.id, { doc: wireDoc(prefill(res.doc)), name: res.name || created.name, description: res.description || '' });
     setState(s => ({ workflows: [wf, ...s.workflows.filter(x => x.id !== wf.id)] }));
     return { wf, res };
-  } catch (e) { toast(isMissing(e) ? 'Describing an automation is not available yet. Pick a recipe instead.' : errMsg(e), 4200); return null; }
+  } catch (e) { toast(isMissing(e) ? 'Describing a workflow is not available yet. Pick a template instead.' : errMsg(e), 4200); return null; }
 }
 
 /** Give every app step of a saved automation the first connected account for its app. */
@@ -1518,7 +1502,7 @@ export function applyFix(fix: { action: string; app?: string; label?: string; no
     case 'choose-again': case 'open-step':
       if (node && getState().wf?.doc.nodes.some(n => n.id === node)) {
         setState({ sel: { node }, runPanelOpen: false, focusField: fix.action === 'choose-again' ? { node, field: fix.field ?? '', n: Date.now() } : null });
-      } else toast('Open the automation and click the step to fix it.');
+      } else toast('Open the workflow and click the step to fix it.');
   }
 }
 

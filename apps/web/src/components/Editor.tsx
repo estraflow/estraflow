@@ -14,7 +14,7 @@ export function Editor() {
   if (!wf) {
     return (
       <div className="loading">
-        {loading ? 'Loading…' : <div style={{ textAlign: 'center' }}><p className="muted">No automation is open.</p><button className="btn" onClick={() => showHome()}>Go to Home</button></div>}
+        {loading ? 'Loading…' : <div style={{ textAlign: 'center' }}><p className="muted">No workflow is open.</p><button className="btn" onClick={() => showHome()}>Go to Home</button></div>}
       </div>
     );
   }

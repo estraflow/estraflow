@@ -37,7 +37,7 @@ function TableList() {
   };
   if (list.missing) return <Page title="Lists"><NotAvailable what="Lists" /></Page>;
   return (
-    <Page title="Lists" sub={<>Things your automations remember: leads you have seen, invoices you have sent. Automations add to them with “Save → A list in EstraFlow”.</>}>
+    <Page title="Lists" sub={<>Things your workflows remember: leads you have seen, invoices you have sent. Workflows add to them with “Save → A list in EstraFlow”.</>}>
       {editor && (
         <form className="scard row" style={{ alignItems: 'flex-end' }} onSubmit={e => void create(e)}>
           <label className="field" style={{ flex: 1, margin: 0 }}><span>New list</span><input value={name} placeholder="Leads" onChange={e => setName(e.target.value)} /></label>
@@ -57,7 +57,7 @@ function TableList() {
               <div onClick={e => e.stopPropagation()}>{editor && <button className="btn small danger" onClick={() => void del(t)}>{confirm === t.id ? 'Click to confirm' : 'Delete'}</button>}</div>
             </div>
           ))}
-          {!list.data?.length && <div className="wrow" style={{ cursor: 'default', gridTemplateColumns: '1fr' }}><span className="muted">{list.loading ? 'Loading…' : 'No lists yet. Create one here, or let an automation create it.'}</span></div>}
+          {!list.data?.length && <div className="wrow" style={{ cursor: 'default', gridTemplateColumns: '1fr' }}><span className="muted">{list.loading ? 'Loading…' : 'No lists yet. Create one here, or let a workflow create it.'}</span></div>}
         </div>
       )}
     </Page>

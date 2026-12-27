@@ -7,7 +7,7 @@ export type View = 'home' | 'editor' | 'runs' | 'tables' | 'ai' | 'settings' | '
 export type AuthView = 'login' | 'signup' | 'forgot' | 'reset' | 'invite' | 'verify';
 export interface AuthRoute { view: AuthView; params: Record<string, string> }
 export type Sel = { node: string } | { edge: string } | null;
-export type ModalName = 'templates' | 'connections' | 'publish' | 'shortcuts' | 'export' | 'versions' | 'twofactor' | 'password' | 'newworkspace' | 'build' | 'tryit' | 'turnon';
+export type ModalName = 'templates' | 'connections' | 'publish' | 'shortcuts' | 'export' | 'versions' | 'twofactor' | 'password' | 'newworkspace' | 'build' | 'tryit' | 'turnon' | 'delete';
 export type DetailTab = 'summary' | 'output' | 'input';
 
 /** One row of a right-click menu. `edit` rows need the editor role (viewers see them disabled). */
@@ -32,6 +32,8 @@ export interface ConsentState {
 export interface State {
   view: View;
   /** Result of connecting the trigger's app when an automation was turned on (shown until dismissed). */
+  /** The automation the delete box is asking about. */
+  deleteTarget: { id: string; name: string } | null;
   triggerSetup: { workflowId: string; done: boolean; address?: string; steps: string[]; warning?: string } | null;
   /** Set while a sign-in screen is shown (login, sign-up, reset…). */
   auth: AuthRoute | null;
@@ -101,7 +103,7 @@ let state: State = {
   workflows: [], connections: [], oauthApps: null, settings: null, templates: [],
   wf: null, loadingWf: false, saveState: 'saved', sel: null,
   runs: [], run: null, selStep: null, detailTab: 'summary', runPanelOpen: false, showStatuses: false, starting: false, deciding: false,
-  triggerSetup: null, modal: null, consent: null, picker: null, menuOpen: false, railMenu: null, toast: null,
+  deleteTarget: null, triggerSetup: null, modal: null, consent: null, picker: null, menuOpen: false, railMenu: null, toast: null,
   theme: initialTheme(), pendingDeletes: [], planNotice: null, settingsTab: 'workspace', tableId: null, routeQuery: {}, agentChat: null, agentFocus: null, ctxMenu: null,
   advanced: true, approvals: null, focusField: null,
 };

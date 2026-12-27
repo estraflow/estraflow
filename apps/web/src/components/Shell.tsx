@@ -3,12 +3,12 @@ import { STEPS, workflowIssues } from '@estraflow/core';
 import { setState, useStore } from '../state/store';
 import { aiLive, useModels } from '../lib/models';
 import {
-  can, checkHealth, deleteWorkflow, dismissToast, duplicateWorkflow, go, newWorkflow, onPublishClick, openCommand,
+  can, checkHealth, deleteWorkflow, dismissToast, duplicateWorkflow, go, onPublishClick, openCommand,
   openModal, runTest, select, setAdvanced, setMenu, setName, showEditor, showHome, tidy, toast, toggleTheme, togglePause, undo, redo,
 } from '../state/actions';
 import { AccountMenu, WorkspaceMenu, initials } from './Account';
 import { runActive } from '../state/derive';
-import { statusInfo } from '../lib/util';
+import { statusInfo, statusInfoAdvanced } from '../lib/util';
 
 const svg = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
 
@@ -61,7 +61,7 @@ export function Rail() {
       <RailBtn tip="Lists" on={view === 'tables'} onClick={() => go('/tables')}>
         <svg {...svg}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 10v10" /></svg>
       </RailBtn>
-      <RailBtn tip="Recipes" cls="hide-phone" onClick={() => openModal('templates')}>
+      <RailBtn tip="Templates" cls="hide-phone" onClick={() => openModal('templates')}>
         <svg {...svg}><path d="M4 5h16M4 12h10M4 19h7" /><path d="M17 15l2 2 3-4" /></svg>
       </RailBtn>
       <RailBtn tip="Your apps" cls="hide-phone" onClick={() => openModal('connections')}>
@@ -145,7 +145,6 @@ function HomeHeader() {
       <span className="htitle">{me?.workspace.name ?? 'Home'}</span>
       <div className="spacer" />
       <ModePill />
-      {can('editor') && <button className="btn hide-phone" onClick={() => void newWorkflow()}>+ Start from scratch</button>}
     </div>
   );
 }
@@ -162,9 +161,11 @@ function EditorHeader() {
   const advanced = useStore(s => s.advanced);
   const issueIdx = useRef(0);
   if (!wf) return <div className="hgroup hg-editor"><button className="crumb" onClick={() => showHome()}>Home</button><span className="slash">/</span><span className="muted">Loading…</span></div>;
-  const si = statusInfo(wf);
+  const si = advanced ? statusInfoAdvanced(wf) : statusInfo(wf);
   const issues = workflowIssues(wf.doc, conns);
-  const pubText = wf.status === 'draft' ? 'Turn on' : wf.changed ? 'Turn on changes' : wf.status === 'paused' ? 'Turn back on' : '✓ On';
+  const pubText = advanced
+    ? (wf.status === 'draft' ? 'Publish' : wf.changed ? 'Publish changes' : wf.status === 'paused' ? 'Resume' : '✓ Published')
+    : (wf.status === 'draft' ? 'Turn on' : wf.changed ? 'Turn on changes' : wf.status === 'paused' ? 'Turn back on' : '✓ On');
   const cycle = () => {
     const it = issues[issueIdx.current++ % issues.length];
     if (!it) return;
@@ -178,7 +179,7 @@ function EditorHeader() {
   return (
     <div className="hgroup hg-editor">
       <button className="crumb" onClick={() => showHome()}>Home</button><span className="slash">/</span>
-      <input className="wfname" aria-label="Automation name" value={wf.name} onChange={e => setName(e.target.value)} />
+      <input className="wfname" aria-label="Workflow name" value={wf.name} onChange={e => setName(e.target.value)} />
       <span className={'pill status ' + si.cls}>{si.text}</span>
       <span className="saved" aria-live="polite">{saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : 'Saved'}</span>
       {issues.length > 0 && <button className="issues" onClick={cycle} title="Jump to each one in turn">⚠ {issues.length} to finish</button>}
@@ -209,11 +210,11 @@ function EditorHeader() {
             {item('Earlier versions', () => openModal('versions'))}
             {advanced && item('Export JSON', () => openModal('export'))}
             {item('Make a copy', () => void duplicateWorkflow(wf.id))}
-            {wf.status !== 'draft' && item(wf.status === 'paused' ? 'Turn on' : 'Turn off', togglePause)}
+            {wf.status !== 'draft' && item(advanced ? (wf.status === 'paused' ? 'Resume' : 'Pause') : (wf.status === 'paused' ? 'Turn on' : 'Turn off'), togglePause)}
             {item('Describe changes to AI', () => openModal('build'))}
             {advanced && item('Keyboard shortcuts', () => openModal('shortcuts'), '?')}
             <hr />
-            {editor && item('Delete automation', () => void deleteWorkflow(wf.id), undefined, true)}
+            {editor && item('Delete workflow', () => void deleteWorkflow(wf.id), undefined, true)}
           </div>
         )}
       </div>
@@ -225,7 +226,7 @@ function EditorHeader() {
 function AdvancedSwitch() {
   const easy = !useStore(s => s.advanced);
   return (
-    <label className="advsw" title="Easy mode: your automation as plain steps, with the technical settings hidden">
+    <label className="advsw" title="Easy mode: your workflow as plain steps, with the technical settings hidden">
       <input type="checkbox" role="switch" checked={easy} onChange={e => setAdvanced(!e.target.checked)} /><span>Easy mode</span>
     </label>
   );

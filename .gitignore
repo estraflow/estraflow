@@ -6,3 +6,5 @@ dist/
 .vite/
 coverage/
 .env.production
+.env.staging
+client_secret_*.json

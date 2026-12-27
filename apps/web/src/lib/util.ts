@@ -13,6 +13,12 @@ export function timeAgo(t: string | number | null | undefined): string {
   return Math.round(s / 86400) + ' d ago';
 }
 
+/** Advanced mode uses the technical words: Draft, Live, Paused, Publish. */
+export function statusInfoAdvanced(w: Pick<Workflow, 'status' | 'changed' | 'liveVersion'>): { cls: string; text: string } {
+  if (w.status === 'live') return w.changed ? { cls: 'changed', text: `Live v${w.liveVersion ?? ''} · unpublished changes` } : { cls: 'live', text: `● Live${w.liveVersion ? ` v${w.liveVersion}` : ''}` };
+  if (w.status === 'paused') return { cls: 'paused', text: 'Paused' };
+  return { cls: 'draft', text: 'Draft' };
+}
 export function statusInfo(w: Pick<Workflow, 'status' | 'changed' | 'liveVersion'>): { cls: string; text: string } {
   if (w.status === 'live') return w.changed ? { cls: 'changed', text: 'On · new changes not on yet' } : { cls: 'live', text: '● On' };
   if (w.status === 'paused') return { cls: 'paused', text: 'Off' };

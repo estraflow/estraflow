@@ -53,6 +53,9 @@ function onMouseDown(e: MouseEvent): void {
   if (getState().menuOpen && !(e.target as HTMLElement).closest('.menuwrap')) setMenu(false);
 }
 
+/** Set at build time (e.g. "Staging"); empty in production. */
+const ENV_LABEL = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_ENV_LABEL ?? '').trim();
+
 export function App() {
   const view = useStore(s => s.view);
   const auth = useStore(s => s.auth);
@@ -76,7 +79,11 @@ export function App() {
       <div className="shell">
         <Rail />
         <div className="app">
-          <Banner />
+          {/* One grid row (the layout is banner / header / page), so the staging bar sits above the banners. */}
+          <div>
+            {ENV_LABEL && <div className="envbar" role="note">{ENV_LABEL}: test environment. Data here may be wiped.</div>}
+            <Banner />
+          </div>
           <Header />
           {page}
         </div>

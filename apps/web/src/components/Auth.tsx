@@ -35,7 +35,7 @@ export function AuthScreens() {
         <ThemeBtn />
       </div>
       <main className="auth-card">{body}</main>
-      <p className="auth-foot muted small">Workflow automation with AI built in.</p>
+      <p className="auth-foot muted small">Workflow workflow with AI built in.</p>
     </div>
   );
 }

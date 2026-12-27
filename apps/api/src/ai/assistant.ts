@@ -131,7 +131,7 @@ export function simulatedBuild(prompt: string): BuildResult {
   return {
     doc, name: best.name, description: best.desc,
     notes: [
-      'Demo mode: no AI key is set, so this is the closest recipe rather than one written for your request. Add an AI key in Settings to have it built for you.',
+      'Demo mode: no AI key is set, so this is the closest template rather than one written for your request. Add an AI key in Settings to have it built for you.',
       bestScore <= 0 ? 'Nothing in the request matched a template well; this is a starting point.' : `Matched the “${best.name}” template.`,
     ],
   };
@@ -167,7 +167,7 @@ export async function buildWorkflow(ws: string, prompt: string, workflowId?: str
     const missing = missingConnections(doc, all).map(m => `Connect ${m.name} (used by ${m.steps.join(', ')}) in Your apps.`);
     const problems = docProblems(doc, all).filter(p => !p.warning && !/account|Reconnect/.test(p.text)).map(p => `${p.step ? `${p.step}: ` : ''}${p.text}`);
     return {
-      doc, name: current?.name ?? (draft.name.trim().slice(0, 120) || 'New automation'), description: draft.description.trim().slice(0, 1000),
+      doc, name: current?.name ?? (draft.name.trim().slice(0, 120) || 'New workflow'), description: draft.description.trim().slice(0, 1000),
       notes: [...draft.notes, ...n.notes, ...missing, ...problems].map(s => s.trim()).filter(Boolean).slice(0, 20),
     };
   };

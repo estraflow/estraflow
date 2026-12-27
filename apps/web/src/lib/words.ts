@@ -105,7 +105,7 @@ export function sentence(doc: WorkflowDoc, n: FlowNode): string {
     case 'trigger.stripe': return /fail|deleted/.test(c.event || '') ? 'When a Stripe payment fails' : 'When a payment comes in on Stripe';
     case 'trigger.chat': return 'When someone writes in your website chat';
     case 'trigger.manual': return 'Only when you press Run';
-    case 'trigger.api': return 'When your AI assistant or another automation asks for it';
+    case 'trigger.api': return 'When your AI assistant or another workflow asks for it';
     case 'trigger.webhook': return 'When another app sends data';
     case 'trigger.typeform': return `When someone answers your Typeform${c.form ? ` ${em(c.form)}` : ''}`;
     case 'trigger.calendly': return /cancel/.test(c.event || '') ? 'When someone cancels a Calendly booking' : 'When someone books a meeting on Calendly';
@@ -139,7 +139,7 @@ export function sentence(doc: WorkflowDoc, n: FlowNode): string {
     case 'web.read': return `Read the web page ${short((c.url || '').replace(/^https?:\/\//, ''), 30)}`;
     case 'doc.build': return `Create the file ${c.filename || '…'}`;
     case 'stop': return 'Stop here';
-    case 'subflow': return 'Run another automation';
+    case 'subflow': return 'Run another workflow';
     case 'code': return 'Work out the numbers (custom calculation)';
     case 'transform': return 'Tidy up the data';
   }

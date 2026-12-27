@@ -1,14 +1,26 @@
+import { logoForGlyph, stepLogo, type Logo } from '../lib/logos';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { STEPS, stepColor } from '@estraflow/core';
 import { isMissing } from '../api';
 import { toast } from '../state/actions';
 
 /** Coloured app/step badge (".ic" in the prototype). */
-export function Ic({ glyph, color, className, style }: { glyph: string; color: string; className?: string; style?: CSSProperties }) {
-  return <span className={'ic' + (className ? ' ' + className : '')} style={{ background: color, ...style }} aria-hidden="true">{glyph}</span>;
+/** An app or step icon: the app's real logo on a white tile, a built-in step's symbol on its colour tile, else a letter tile. */
+export function Ic({ glyph, color, className, style, logo }: { glyph: string; color: string; className?: string; style?: CSSProperties; logo?: Logo }) {
+  const l = logo ?? logoForGlyph(glyph, color);
+  const cls = 'ic' + (className ? ' ' + className : '');
+  if (l?.img) return <span className={cls + ' logo'} style={style} aria-hidden="true" title={l.title}><img src={l.img} alt="" /></span>;
+  if (l?.body) {
+    // Bodies come from the bundled icon set built at build time (never from user input).
+    const svg = <svg viewBox={`0 0 ${l.w ?? 24} ${l.h ?? 24}`} dangerouslySetInnerHTML={{ __html: l.body }} />;
+    return l.mono
+      ? <span className={cls + ' sym'} style={{ background: color, ...style }} aria-hidden="true" title={l.title}>{svg}</span>
+      : <span className={cls + ' logo'} style={style} aria-hidden="true" title={l.title}>{svg}</span>;
+  }
+  return <span className={cls} style={{ background: color, ...style }} aria-hidden="true">{glyph}</span>;
 }
 export function StepIc({ type, className }: { type: string; className?: string }) {
-  return <Ic glyph={STEPS[type]?.glyph ?? '?'} color={stepColor(type)} className={className} />;
+  return <Ic glyph={STEPS[type]?.glyph ?? '?'} color={stepColor(type)} className={className} logo={stepLogo(type)} />;
 }
 
 const TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/g;

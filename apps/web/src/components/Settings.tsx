@@ -1,4 +1,6 @@
 /** Settings page (#/settings/<tab>): workspace, members, API tokens, AI models, alerts, billing and usage, audit log. */
+import { Ic } from './common';
+import { AI_ICONS } from '../lib/icons.generated';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { PLANS, canDo, type ApiToken, type AuditEntry, type Member, type PlanId, type Role } from '@estraflow/core';
 import { aiExtra, aiLive, defaultModelChoices, useModels } from '../lib/models';
@@ -62,7 +64,7 @@ function Card({ title, sub, children, actions }: { title: string; sub?: ReactNod
 function BusinessTab() {
   const settings = useStore(s => s.settings);
   return (
-    <Card title="Your business" sub="Used to suggest recipes and to fill them in for you.">
+    <Card title="Your business" sub="Used to suggest templates and to fill them in for you.">
       <ProfileForm key={JSON.stringify(profileOf(settings))} initial={profileOf(settings)} saveLabel="Save" onSave={async p => { if (await saveProfile(p)) toast('Saved.'); }} />
     </Card>
   );
@@ -294,27 +296,27 @@ function AiTab() {
       </Card>
       <div className="provgrid">
         <div className="prov">
-          <div className="prov-h"><span className="ic" style={{ background: '#C96442' }}>AN</span><b>Claude</b><Status on={!!(settings.hasAnthropicKey || settings.envKey)} /></div>
+          <div className="prov-h"><Ic glyph="AN" color="#C96442" logo={{ ...AI_ICONS.anthropic, title: 'Claude' }} /><b>Claude</b><Status on={!!(settings.hasAnthropicKey || settings.envKey)} /></div>
           <KeyField label="API key" has={settings.hasAnthropicKey} hint={settings.anthropicKeyHint} value={keys.anthropicKey} disabled={!admin} placeholder="sk-ant-…" onChange={v => setKeys(k => ({ ...k, anthropicKey: v }))} />
           <small className="muted"><b>Where do I get a key?</b> console.anthropic.com → API keys → Create key.</small>
           {admin && settings.hasAnthropicKey && <button type="button" className="btn small danger" onClick={() => void remove('anthropicKey')}>Remove key</button>}
         </div>
         <div className="prov">
-          <div className="prov-h"><span className="ic" style={{ background: '#10A37F' }}>OA</span><b>OpenAI</b><Status on={settings.hasOpenAIKey} /></div>
+          <div className="prov-h"><Ic glyph="OA" color="#10A37F" logo={{ ...AI_ICONS.openai, title: 'OpenAI' }} /><b>OpenAI</b><Status on={settings.hasOpenAIKey} /></div>
           <KeyField label="API key" has={settings.hasOpenAIKey} hint={settings.openaiKeyHint} value={keys.openaiKey} disabled={!admin} placeholder="sk-…" onChange={v => setKeys(k => ({ ...k, openaiKey: v }))} />
           <label className="field"><span>Model name</span><input value={f.openaiModel} disabled={!admin} placeholder="gpt-5" onChange={e => setF({ ...f, openaiModel: e.target.value })} /></label>
           <small className="muted"><b>Where do I get a key?</b> platform.openai.com → API keys → Create new secret key.</small>
           {admin && settings.hasOpenAIKey && <button type="button" className="btn small danger" onClick={() => void remove('openaiKey')}>Remove key</button>}
         </div>
         <div className="prov">
-          <div className="prov-h"><span className="ic" style={{ background: '#4285F4' }}>GE</span><b>Google Gemini</b><Status on={settings.hasGeminiKey} /></div>
+          <div className="prov-h"><Ic glyph="GE" color="#4285F4" logo={{ ...AI_ICONS.gemini, title: 'Google Gemini' }} /><b>Google Gemini</b><Status on={settings.hasGeminiKey} /></div>
           <KeyField label="API key" has={settings.hasGeminiKey} hint={settings.geminiKeyHint} value={keys.geminiKey} disabled={!admin} placeholder="AIza…" onChange={v => setKeys(k => ({ ...k, geminiKey: v }))} />
           <label className="field"><span>Model name</span><input value={f.geminiModel} disabled={!admin} placeholder="gemini-2.5-pro" onChange={e => setF({ ...f, geminiModel: e.target.value })} /></label>
           <small className="muted"><b>Where do I get a key?</b> aistudio.google.com → Get API key.</small>
           {admin && settings.hasGeminiKey && <button type="button" className="btn small danger" onClick={() => void remove('geminiKey')}>Remove key</button>}
         </div>
         <div className="prov">
-          <div className="prov-h"><span className="ic" style={{ background: '#5B6478' }}>AI</span><b>Any other AI</b><Status on={!!(x.compatibleBaseUrl && x.compatibleModel)} /></div>
+          <div className="prov-h"><Ic glyph="AI" color="#5B6478" logo={{ ...AI_ICONS.compatible, title: 'Any other AI' }} /><b>Any other AI</b><Status on={!!(x.compatibleBaseUrl && x.compatibleModel)} /></div>
           <p className="muted small" style={{ margin: '0 0 10px' }}>Any service that works like OpenAI: Mistral, DeepSeek, Groq, OpenRouter, Azure OpenAI, Ollama and more.</p>
           <label className="field"><span>Address (base URL)</span><input className="mono" value={f.compatibleBaseUrl} disabled={!admin} placeholder="https://api.mistral.ai/v1" onChange={e => setF({ ...f, compatibleBaseUrl: e.target.value })} />
             <small>Found in the provider's API docs. For Ollama on this computer: http://localhost:11434/v1</small></label>

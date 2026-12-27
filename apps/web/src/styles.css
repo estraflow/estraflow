@@ -1024,3 +1024,19 @@ a.btn{text-decoration:none}
 .appsearch{width:100%;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--text);font:inherit}
 .lib-connect{margin:8px 0 10px;padding:10px 12px;border:1px dashed var(--accent-line);border-radius:10px;background:var(--accent-soft);font-size:12.5px;display:flex;flex-direction:column;gap:8px}
 .lib-connect>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.envbar{background:#B45309;color:#fff;font-size:12px;font-weight:600;text-align:center;padding:3px 8px;letter-spacing:.02em}
+/* Home: compact AI box and attention block */
+.aibar{margin:0 0 16px}
+.aibar-row{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--accent-line);border-radius:12px;padding:6px 6px 6px 12px}
+.aibar-ic{color:var(--accent);font-size:16px}
+.aibar-row input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:14px;outline:none;padding:6px 0}
+.kpi.bad b{color:var(--err)}
+.hsec.attention{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+@media (max-width:720px){.aibar-row input::placeholder{font-size:12px}}
+.home .hsec{margin-top:26px}
+/* Real app logos on a white tile (like other apps' connection pages) */
+.ic.logo{background:#fff;box-shadow:0 0 0 1px rgba(15,23,42,.10) inset}
+.ic.logo svg{width:62%;height:62%;display:block}
+.icwrap{position:relative;display:inline-grid}
+.ic.logo img{width:66%;height:66%;object-fit:contain;display:block}
+.ic.sym svg{width:58%;height:58%;display:block}

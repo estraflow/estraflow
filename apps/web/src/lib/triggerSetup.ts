@@ -19,7 +19,7 @@ export async function setUpTrigger(workflowId: string, doc: WorkflowDoc): Promis
   const path = GROUP_A.includes(kind) ? `/api/connectors-a/setup/${workflowId}` : `/api/connectors-b/hooks/${workflowId}`;
   const res = await fetch(path, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' });
   const b: any = await res.json().catch(() => ({}));
-  if (!res.ok) return { done: false, steps: [], warning: b?.error || 'The app could not be set up. Try again from the automation.' };
+  if (!res.ok) return { done: false, steps: [], warning: b?.error || 'The app could not be set up. Try again from the workflow.' };
   const steps: string[] = [...(Array.isArray(b.steps) ? b.steps : []), ...(b.howTo ? [b.howTo] : []), ...(b.detail ? [b.detail] : [])];
   return { done: !!(b.registered ?? b.added), address: b.address, steps, warning: b.warning || undefined };
 }

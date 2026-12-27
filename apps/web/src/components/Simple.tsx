@@ -200,7 +200,7 @@ export function SimpleEditor() {
       <div className="slist" onClick={e => { if (e.target === e.currentTarget) select(null); }}>
         <div className="scol">
           <TriggerSetupNotice />
-          <div className="sintro muted small">Your automation, step by step. Click a step to change it.</div>
+          <div className="sintro muted small">Your workflow, step by step. Click a step to change it.</div>
           {recipe.trigger
             ? <Line node={recipe.trigger} first />
             : <button className="sline first empty" disabled={!editable} onClick={e => { const r = e.currentTarget.getBoundingClientRect(); setPicker({ x: r.left, y: r.bottom + 6, starts: true }); }}>
@@ -349,7 +349,7 @@ function Question({ wf, node, f: f0, groups }: { wf: Workflow; node: FlowNode; f
     if (node.type === 'delay' && f.k === 'seconds') input = <DelayInput value={val} onChange={v => setConfig(node.id, f.k, v)} />;
     else input = <input type="number" value={val} onChange={e => setConfig(node.id, f.k, e.target.value)} />;
   } else if (f.src === 'workflows') {
-    input = <p className="muted small">Turn off Easy mode to choose the automation.</p>;
+    input = <p className="muted small">Turn off Easy mode to choose the workflow.</p>;
   } else {
     input = <DataInput value={val} onChange={v => setConfig(node.id, f.k, v)} doc={wf.doc} groups={groups} multiline={f.t === 'textarea'} placeholder={f.ph} label={f.l} invalid={bad} />;
   }

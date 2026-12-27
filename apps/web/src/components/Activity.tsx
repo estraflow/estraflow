@@ -122,7 +122,7 @@ export function ApprovalCard({ a }: { a: Approval }) {
   const act = async (ok: boolean) => { setBusy(true); await decideRun(a.runId, ok); setBusy(false); };
   return (
     <div className="appr">
-      <div className="apprtop"><b>{a.workflowName || 'Automation'}</b><span className="muted small">{timeAgo(a.since)}</span></div>
+      <div className="apprtop"><b>{a.workflowName || 'Workflow'}</b><span className="muted small">{timeAgo(a.since)}</span></div>
       <div className="apprmsg">{a.message || (a.step ? `“${a.step}” is waiting for your OK.` : 'This is waiting for your OK.')}</div>
       <div className="row">
         <button className="btn ok" disabled={busy} onClick={() => void act(true)}>Approve</button>
@@ -139,7 +139,7 @@ export function ApprovalsPage() {
   useEffect(() => { void loadApprovals(); }, []);
   const sorted = (list ?? []).slice().sort((a, b) => Date.parse(b.since) - Date.parse(a.since));
   return (
-    <Page title="Needs your OK" sub="Your automations wait here until you approve or decline. Newest first.">
+    <Page title="Needs your OK" sub="Your workflows wait here until you approve or decline. Newest first.">
       <div className="apprlist">
         {list === null ? <p className="muted">Loading…</p> : !sorted.length ? <div className="empty">Nothing is waiting for you. 🎉</div> : sorted.map(a => <ApprovalCard key={a.runId} a={a} />)}
       </div>
@@ -156,7 +156,7 @@ export async function loadActivity(days: number): Promise<Activity> {
     if (!isMissing(e)) throw e;
     const since = Date.now() - days * 86400_000;
     const runs = (await api.allRuns({ limit: 200 })).filter(r => Date.parse(r.startedAt) >= since);
-    const items: ActivityItem[] = runs.map(r => ({ at: r.startedAt, runId: r.id, workflowId: r.workflowId, workflowName: r.workflowName, status: r.status, mode: r.mode, sentence: `${r.workflowName || 'An automation'}: ${(RUN_WORDS[r.status] ?? r.status).toLowerCase()}${r.status === 'failed' && r.error ? ` (${r.error.split('\n')[0].slice(0, 100)})` : ''}` }));
+    const items: ActivityItem[] = runs.map(r => ({ at: r.startedAt, runId: r.id, workflowId: r.workflowId, workflowName: r.workflowName, status: r.status, mode: r.mode, sentence: `${r.workflowName || 'A workflow'}: ${(RUN_WORDS[r.status] ?? r.status).toLowerCase()}${r.status === 'failed' && r.error ? ` (${r.error.split('\n')[0].slice(0, 100)})` : ''}` }));
     const count = (st: string) => runs.filter(r => r.status === st).length;
     return { summary: { runs: runs.length, succeeded: count('success'), failed: count('failed'), waiting: count('waiting'), minutesSaved: null }, items, estimated: true };
   }
@@ -189,7 +189,7 @@ export function ActivityPage() {
   const { data, error, loading, reload } = useLoad(() => loadActivity(days), [days]);
   const saved = hoursSaved(data?.summary.minutesSaved);
   return (
-    <Page title="Activity" sub="What your automations did, in plain words." actions={<>
+    <Page title="Activity" sub="What your workflows did, in plain words." actions={<>
       <select className="btn" aria-label="Period" value={days} onChange={e => setDays(Number(e.target.value))}><option value={1}>Today</option><option value={7}>This week</option><option value={30}>Last 30 days</option></select>
       {advanced && <button className="btn" onClick={() => go('/runs')}>Technical run log</button>}
     </>}>

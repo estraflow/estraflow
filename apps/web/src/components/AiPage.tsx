@@ -28,7 +28,7 @@ export function BuildBox({ workflowId, onDone }: { workflowId?: string; onDone?:
     setBusy(false);
     if (r) { setRes(r); setPrompt(''); }
   };
-  if (!editor) return <p className="muted">You need the editor role to create automations.</p>;
+  if (!editor) return <p className="muted">You need the editor role to create workflows.</p>;
   const missing = res ? missingApps(res) : [];
   return (
     <div className="buildbox">
@@ -36,7 +36,7 @@ export function BuildBox({ workflowId, onDone }: { workflowId?: string; onDone?:
         <label className="field"><span>{workflowId ? 'What should change?' : 'Describe what you want'}</span>
           <textarea rows={4} value={prompt} autoFocus placeholder={workflowId ? 'Add a step that also posts the summary to Slack #sales.' : EXAMPLES[0]} onChange={e => setPrompt(e.target.value)}
             onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') void submit(e); }} />
-          <small>{workflowId ? 'The AI changes this automation. You can undo it with ⌘Z.' : 'The AI sets it up for you. Nothing runs until you turn it on.'}</small>
+          <small>{workflowId ? 'The AI changes this workflow. You can undo it with ⌘Z.' : 'The AI sets it up for you. Nothing runs until you turn it on.'}</small>
         </label>
         {!workflowId && !res && <div className="sugg" style={{ padding: 0, marginBottom: 10 }}>{EXAMPLES.slice(1).map(x => <button type="button" key={x} onClick={() => setPrompt(x)}>{x.slice(0, 60)}…</button>)}</div>}
         <button className="btn ai" disabled={busy || prompt.trim().length < 8}>{busy ? 'Working on it… this can take a few seconds' : '✦ Make it'}</button>
