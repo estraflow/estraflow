@@ -18,7 +18,7 @@
   "dependencies": {
     "@estraflow/core": "*",
     "better-auth": "^1.7.32",
-    "nodemailer": "^11.4.0",
+    "nodemailer": "^11.4.1",
     "pg": "^8.13.1"
   },
   "devDependencies": {

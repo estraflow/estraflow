@@ -20,7 +20,7 @@
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^5.9.3"
   },
   "license": "AGPL-3.0-only"

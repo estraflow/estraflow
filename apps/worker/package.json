@@ -27,7 +27,7 @@
     "@temporalio/testing": "^1.28.0",
     "@types/node": "^20.17.0",
     "@types/pg": "^8.23.1",
-    "tsx": "^4.19.2",
+    "tsx": "^4.23.18",
     "typescript": "^5.6.3"
   },
   "license": "AGPL-3.0-only"
